@@ -18,9 +18,12 @@ This module has 2 event triggers to activate.
 	Note: Users can configure the preferred enemy health percentage to trigger the effect.
 
 
-Trigger Loop and Stances
+
+
+Trigger Loop
 
 During the Event Trigger, V pulls the enemy into a counterattack or counter takedown animations. The animations are also selected based on the stances that the player selects to be active in the mod settings (see Figure 1). Once an animation plays, V and the enemy goes through an animated loop and the enemy is either staggered, stunned, or incapacitated based on player action.
+
 
 
 
