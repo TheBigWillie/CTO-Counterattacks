@@ -11,11 +11,11 @@ enemy’s melee attack hits V).
 ## Event Triggers
 This module has 2 event triggers to activate.
 
-1.	Counterattack: When the player taps the assigned melee block button to perfect block the enemy.
+1.	Counterattack: When the player taps the assigned melee block button to perfect block the enemy.\
   	Note: Users can configure the stun effect in the menu.
 
-2.	Counter Takedown: When the player holds the assigned holds the melee in the perfect block timing
-	  Note: Users can configure the preferred enemy health percentage to trigger the effect.
+2.	Counter Takedown: When the player holds the assigned holds the melee in the perfect block timing.\
+	Note: Users can configure the preferred enemy health percentage to trigger the effect.
 
 
 Trigger Loop and Stances
