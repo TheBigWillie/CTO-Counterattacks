@@ -1,0 +1,3 @@
+name=Melee Counter
+author=
+version=1.5.0

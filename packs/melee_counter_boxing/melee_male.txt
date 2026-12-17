@@ -1,0 +1,3 @@
+# melee_male: CTO clip = pack clip [loop|stretch|same|keep] [timing]  (written by CTO Pack Builder)
+Unarmed/Attack5 = anim3d:D:\CTO Pack Builer\anims\boxing2\game\hook_m_left.glb:ArmatureAction full start=25 root=body hit=48
+Unarmed/Power1 = anim3d:D:\CTO Pack Builer\anims\boxing2\game\hook_m_right.glb:ArmatureAction full start=25 root=body hit=51
