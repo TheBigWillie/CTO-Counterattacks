@@ -1,0 +1,4 @@
+# Excluded from "Download ZIP" and git archive
+.github export-ignore
+CLAUDE.md export-ignore
+.gitattributes export-ignore
