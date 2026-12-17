@@ -1,3 +1,0 @@
-name=Confident Idle
-author=
-version=0.1

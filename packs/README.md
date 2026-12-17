@@ -4,7 +4,6 @@ Cyberpunk 2077 CTO animation packs built with CTO Pack Builder.
 
 | Pack | Category | Description |
 |------|----------|-------------|
-| `confident_idle` | loco | Replaces CTO locomotion/idle clips |
 | `melee_counter` | melee | Cross counterattack swaps (male and female) |
 | `melee_counter_boxing` | melee | Boxing hook counterattack swaps (left/right, male and female) |
 
