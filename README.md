@@ -2,6 +2,27 @@
 
 Melee counterattack mod for Cyberpunk 2077 (v1.6.0). Timed block vs an enemy's fist / Gorilla Arms attack -> parry + cross; hold Block -> counter takedown. Third person.
 
+This module comes with a mod menu that offers users to calibrate their counter defense
+experience ranging from perfect block distance to preference on enemy health
+percentages to trigger stun or incapacitation. This module also overhauls the melee
+combat perfect block functionality (where the user times the block right before the
+enemy’s melee attack hits V).
+
+Event Triggers
+This module has 2 event triggers to activate.
+
+1.	Counterattack: When the player taps the assigned melee block button to perfect block the enemy.
+  	Note: Users can configure the stun effect in the menu.
+
+2.	Counter Takedown: When the player holds the assigned holds the melee in the perfect block timing
+	  Note: Users can configure the preferred enemy health percentage to trigger the effect.
+
+
+Trigger Loop and Stances
+
+During the Event Trigger, V pulls the enemy into a counterattack or counter takedown animations. The animations are also selected based on the stances that the player selects to be active in the mod settings (see Figure 1). Once an animation plays, V and the enemy goes through an animated loop and the enemy is either staggered, stunned, or incapacitated based on player action.
+
+
 **Requires:** Complete Third Person Overhaul (CTO) and Codeware.
 
 ## Download
