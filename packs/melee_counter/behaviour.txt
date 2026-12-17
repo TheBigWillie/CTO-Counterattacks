@@ -1,0 +1,2 @@
+# CTO behaviour while this pack is picked (written by CTO Pack Builder). One 'setting value' a line.
+katana_rate 3

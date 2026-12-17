@@ -1,0 +1,15 @@
+pack confident_idle  (database: D:\MO2\mods\CompleteThirdPersonOverhaul_\root\red4ext\plugins\CompleteThirdPersonOverhaul\vmotion.vmm, 1276 clips)
+not changed by this pack (stays CTO's): Melee combat, Firearm combat, Parkour
+
+[loco]
+  NormalIdle/MM_Neutral_Stand_Idle_Break_v06     <- ConfidentIdle              stretched 210 -> 210 frames
+  NormalIdle/MM_Neutral_Stand_Idle_Loop          <- ConfidentIdle              loop: CTO 12.0 / clip 12.0 frames (rhythm x1.00), phase 3.0, cycle from frame 126 (0.2 deg seam spread over it)
+  -> loco.vpf: 2 clips, 512 poses (checked the way the plugin checks)
+  -> loco.vrt: root track for 1 of 2 clips
+
+[loco (male V)] V's version, fitted to male V's body
+  male V: 2 clip(s) fitted to his body
+  -> loco_male.vpf: 2 clips, 512 poses (checked the way the plugin checks)
+  -> loco_male.vrt: root track for 1 of 2 clips
+
+2 layer file(s), 0 error(s). Pack: D:\CTO Pack Builer\packs\confident_idle\output\confident_idle
