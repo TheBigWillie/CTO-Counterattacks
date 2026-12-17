@@ -1,3 +1,0 @@
-# melee: CTO clip = pack clip [loop|stretch|same|keep] [timing]  (written by CTO Pack Builder)
-Unarmed/Attack5 = anim3d:D:\CTO Pack Builer\anims\counter_cross.glb:CounterCross full root=body hit=23
-Unarmed/Power1 = anim3d:D:\CTO Pack Builer\anims\counter_cross_b.glb:CounterCross full root=body hit=26
