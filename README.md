@@ -8,7 +8,7 @@ percentages to trigger stun or incapacitation. This module also overhauls the me
 combat perfect block functionality (where the user times the block right before the
 enemy’s melee attack hits V).
 
-Event Triggers
+## Event Triggers
 This module has 2 event triggers to activate.
 
 1.	Counterattack: When the player taps the assigned melee block button to perfect block the enemy.
@@ -23,9 +23,11 @@ Trigger Loop and Stances
 During the Event Trigger, V pulls the enemy into a counterattack or counter takedown animations. The animations are also selected based on the stances that the player selects to be active in the mod settings (see Figure 1). Once an animation plays, V and the enemy goes through an animated loop and the enemy is either staggered, stunned, or incapacitated based on player action.
 
 
-**Requires:** Complete Third Person Overhaul (CTO) and Codeware.
+
 
 ## Download
+
+**Requires:** Complete Third Person Overhaul (CTO) and Codeware.
 
 [**Download the mod (ZIP)**](https://github.com/TheBigWillie/CTO-Counterattacks/archive/refs/heads/main.zip)
 
