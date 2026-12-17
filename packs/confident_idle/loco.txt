@@ -1,3 +1,0 @@
-# loco: CTO clip = pack clip [loop|stretch|same|keep] [timing]  (written by CTO Pack Builder)
-NormalIdle/MM_Neutral_Stand_Idle_Break_v06 = anim3d:D:\CTO Pack Builer\anims\confident_idle.glb:ConfidentIdle
-NormalIdle/MM_Neutral_Stand_Idle_Loop = anim3d:D:\CTO Pack Builer\anims\confident_idle.glb:ConfidentIdle
