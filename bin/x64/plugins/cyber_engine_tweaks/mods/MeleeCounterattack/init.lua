@@ -645,6 +645,7 @@ local function fireFinisher(c, why)
   c.firedAt = S.clock
   holdHim(c, false)
   if S.lock then S.lock.hitAt = S.clock end
+  if BX.impact then pcall(BX.impact, c) end
   local npc = c.npc
   local dead = false
   pcall(function() dead = npc:IsDead() end)
@@ -1199,28 +1200,49 @@ BX = { near = {}, hands = {},
   female = { L = { head = { 0.744, -0.070 }, travel = { 0.001, -0.005, -0.013, -0.023, -0.035, -0.048, -0.061, -0.074, -0.086, -0.097, -0.106, -0.114, -0.118, -0.119, -0.118, -0.115, -0.111, -0.106, -0.101, -0.097, -0.093, -0.090, -0.088, -0.086, -0.084, -0.082, -0.080, -0.077, -0.075, -0.072, -0.069, -0.066, -0.063, -0.059, -0.056, -0.052, -0.048, -0.045, -0.041, -0.038, -0.035, -0.032, -0.029, -0.026, -0.023, -0.019, -0.015, -0.010, -0.005, 0.001, 0.008, 0.014, 0.021, 0.028, 0.035, 0.042, 0.050, 0.058, 0.066, 0.074, 0.079, 0.082, 0.082, 0.081, 0.080, 0.077, 0.075, 0.073, 0.071, 0.068, 0.064, 0.060, 0.056, 0.052, 0.048, 0.044, 0.040, 0.037, 0.034, 0.031, 0.028, 0.026, 0.024, 0.022, 0.020, 0.018, 0.016, 0.014, 0.013, 0.011, 0.010, 0.009, 0.007, 0.006, 0.005, 0.004, 0.003, 0.002, 0.001, 0.000, -0.001, -0.001, -0.002, -0.003, -0.003, -0.003, -0.004, -0.004, -0.004, -0.004, -0.004, -0.004, -0.004, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, -0.002, -0.004, -0.008, -0.012, -0.017, -0.021, -0.025, -0.029, -0.033, -0.035, -0.037, -0.037, -0.036, -0.035, -0.032, -0.029, -0.025, -0.021, -0.016, -0.011, -0.006, 0.001, 0.009, 0.017, 0.025, 0.033, 0.040, 0.046, 0.051, 0.054, 0.057, 0.059, 0.061, 0.061, 0.062, 0.062, 0.062, 0.061, 0.060, 0.059, 0.057, 0.054, 0.052, 0.049, 0.046, 0.043, 0.040, 0.038, 0.035, 0.032, 0.029, 0.027, 0.024, 0.021, 0.018, 0.014, 0.011, 0.008, 0.005, 0.002, 0.000, -0.001, -0.002, -0.003, -0.004, -0.004, -0.005, -0.005, -0.005, -0.004, -0.004, -0.003, -0.003, -0.002, -0.001, -0.001, 0.000, 0.000, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } }, R = { head = { 0.743, 0.131 }, travel = { 0.001, -0.005, -0.012, -0.021, -0.032, -0.043, -0.055, -0.067, -0.078, -0.090, -0.100, -0.109, -0.117, -0.122, -0.127, -0.130, -0.133, -0.135, -0.138, -0.141, -0.145, -0.150, -0.157, -0.164, -0.172, -0.180, -0.187, -0.192, -0.195, -0.196, -0.195, -0.191, -0.186, -0.180, -0.172, -0.164, -0.154, -0.145, -0.134, -0.123, -0.109, -0.094, -0.079, -0.063, -0.047, -0.033, -0.021, -0.010, -0.002, 0.004, 0.008, 0.012, 0.016, 0.019, 0.023, 0.028, 0.034, 0.040, 0.046, 0.051, 0.055, 0.057, 0.057, 0.056, 0.054, 0.052, 0.051, 0.049, 0.047, 0.045, 0.043, 0.040, 0.038, 0.035, 0.033, 0.030, 0.028, 0.025, 0.023, 0.021, 0.020, 0.018, 0.017, 0.015, 0.014, 0.013, 0.011, 0.010, 0.009, 0.008, 0.007, 0.006, 0.005, 0.004, 0.004, 0.003, 0.002, 0.001, 0.001, 0.000, 0.000, -0.001, -0.001, -0.002, -0.002, -0.002, -0.002, -0.003, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, 0.000, 0.001, 0.002, 0.003, 0.004, 0.006, 0.006, 0.007, 0.007, 0.006, 0.004, 0.000, -0.004, -0.010, -0.017, -0.024, -0.032, -0.039, -0.046, -0.053, -0.058, -0.064, -0.069, -0.074, -0.079, -0.083, -0.087, -0.091, -0.094, -0.097, -0.099, -0.100, -0.101, -0.102, -0.103, -0.103, -0.104, -0.104, -0.105, -0.106, -0.108, -0.109, -0.110, -0.110, -0.109, -0.108, -0.104, -0.099, -0.093, -0.086, -0.077, -0.069, -0.060, -0.052, -0.044, -0.035, -0.025, -0.016, -0.008, -0.001, 0.003, 0.005, 0.006, 0.006, 0.006, 0.006, 0.007, 0.007, 0.006, 0.006, 0.005, 0.005, 0.004, 0.003, 0.002, 0.002, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } } },
   male   = { L = { head = { 0.804, -0.070 }, travel = { 0.001, -0.005, -0.012, -0.022, -0.033, -0.045, -0.057, -0.069, -0.081, -0.091, -0.100, -0.107, -0.111, -0.112, -0.111, -0.108, -0.104, -0.100, -0.095, -0.091, -0.087, -0.085, -0.083, -0.081, -0.079, -0.077, -0.075, -0.073, -0.071, -0.068, -0.065, -0.062, -0.059, -0.056, -0.052, -0.049, -0.046, -0.042, -0.039, -0.036, -0.033, -0.030, -0.028, -0.025, -0.022, -0.018, -0.014, -0.010, -0.005, 0.001, 0.007, 0.013, 0.020, 0.026, 0.033, 0.039, 0.047, 0.055, 0.062, 0.069, 0.074, 0.077, 0.077, 0.076, 0.075, 0.072, 0.071, 0.069, 0.066, 0.063, 0.060, 0.056, 0.053, 0.049, 0.045, 0.041, 0.038, 0.034, 0.032, 0.029, 0.027, 0.024, 0.022, 0.020, 0.018, 0.016, 0.015, 0.013, 0.012, 0.010, 0.009, 0.008, 0.007, 0.006, 0.005, 0.004, 0.003, 0.002, 0.001, 0.000, -0.001, -0.001, -0.002, -0.003, -0.003, -0.003, -0.003, -0.004, -0.004, -0.004, -0.004, -0.004, -0.003, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, -0.001, -0.004, -0.008, -0.011, -0.016, -0.020, -0.024, -0.028, -0.031, -0.033, -0.035, -0.035, -0.034, -0.032, -0.030, -0.027, -0.023, -0.019, -0.015, -0.011, -0.005, 0.001, 0.008, 0.016, 0.023, 0.031, 0.037, 0.043, 0.048, 0.051, 0.054, 0.056, 0.057, 0.058, 0.058, 0.058, 0.058, 0.057, 0.056, 0.055, 0.053, 0.051, 0.048, 0.046, 0.043, 0.040, 0.038, 0.035, 0.033, 0.030, 0.028, 0.025, 0.022, 0.019, 0.017, 0.014, 0.010, 0.007, 0.004, 0.002, 0.000, -0.001, -0.002, -0.003, -0.003, -0.004, -0.004, -0.004, -0.004, -0.004, -0.004, -0.003, -0.002, -0.002, -0.001, -0.001, 0.000, 0.000, 0.000, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } }, R = { head = { 0.803, 0.131 }, travel = { 0.001, -0.004, -0.012, -0.020, -0.030, -0.041, -0.052, -0.063, -0.074, -0.084, -0.094, -0.103, -0.110, -0.115, -0.119, -0.122, -0.125, -0.127, -0.129, -0.132, -0.136, -0.141, -0.147, -0.155, -0.162, -0.169, -0.175, -0.180, -0.184, -0.185, -0.183, -0.180, -0.175, -0.169, -0.162, -0.154, -0.145, -0.136, -0.126, -0.115, -0.103, -0.089, -0.074, -0.059, -0.045, -0.031, -0.019, -0.010, -0.002, 0.003, 0.008, 0.011, 0.015, 0.018, 0.022, 0.026, 0.031, 0.037, 0.043, 0.048, 0.051, 0.053, 0.053, 0.052, 0.051, 0.049, 0.047, 0.046, 0.044, 0.042, 0.040, 0.038, 0.035, 0.033, 0.030, 0.028, 0.026, 0.024, 0.022, 0.020, 0.018, 0.017, 0.015, 0.014, 0.013, 0.012, 0.010, 0.009, 0.008, 0.007, 0.006, 0.006, 0.005, 0.004, 0.003, 0.003, 0.002, 0.001, 0.001, 0.000, -0.001, -0.001, -0.001, -0.002, -0.002, -0.002, -0.002, -0.003, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, 0.000, 0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.006, 0.006, 0.005, 0.003, 0.000, -0.004, -0.009, -0.016, -0.022, -0.030, -0.037, -0.043, -0.049, -0.055, -0.060, -0.065, -0.070, -0.074, -0.078, -0.082, -0.085, -0.088, -0.091, -0.093, -0.094, -0.095, -0.096, -0.096, -0.097, -0.097, -0.098, -0.099, -0.100, -0.101, -0.102, -0.103, -0.103, -0.103, -0.101, -0.098, -0.093, -0.087, -0.080, -0.073, -0.065, -0.056, -0.048, -0.041, -0.033, -0.024, -0.015, -0.008, -0.001, 0.003, 0.005, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.005, 0.004, 0.004, 0.003, 0.002, 0.002, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } } } }
 
+-- the counters Boxing picks from. overhand: female V against his right punch only (mirror and male V not built yet)
+BX.moves = { hook = { profileId = BX.profileId, frames = BX.frames, clipHit = BX.clipHit, pass = BX.pass, home = BX.home },
+  overhand = { profileId = "melee_counter_overhand", frames = 217, clipHit = 77, pass = 0.34, home = 1.35,
+    box = { head = { 1.275, 0.280 }, travel = { -0.000, 0.001, 0.005, 0.010, 0.017, 0.023, 0.030, 0.035, 0.039, 0.040, 0.039, 0.038, 0.035, 0.031, 0.027, 0.022, 0.016, 0.010, 0.004, -0.003, -0.010, -0.017, -0.024, -0.031, -0.038, -0.044, -0.050, -0.055, -0.060, -0.064, -0.067, -0.069, -0.070, -0.070, -0.070, -0.071, -0.070, -0.068, -0.066, -0.062, -0.061, -0.062, -0.065, -0.072, -0.080, -0.084, -0.087, -0.073, -0.046, -0.017, 0.016, 0.052, 0.088, 0.119, 0.141, 0.157, 0.166, 0.169, 0.172, 0.173, 0.177, 0.182, 0.186, 0.191, 0.198, 0.208, 0.224, 0.241, 0.262, 0.283, 0.303, 0.313, 0.318, 0.320, 0.323, 0.330, 0.346, 0.365, 0.362, 0.360, 0.358, 0.359, 0.361, 0.362, 0.363, 0.365, 0.367, 0.370, 0.373, 0.375, 0.377, 0.379, 0.376, 0.375, 0.376, 0.374, 0.376, 0.379, 0.382, 0.385, 0.388, 0.392, 0.396, 0.396, 0.401, 0.406, 0.411, 0.416, 0.421, 0.427, 0.428, 0.434, 0.440, 0.449, 0.455, 0.459, 0.464, 0.469, 0.478, 0.482, 0.490, 0.494, 0.497, 0.505, 0.508, 0.511, 0.513, 0.515, 0.517, 0.522, 0.524, 0.524, 0.524, 0.520, 0.519, 0.518, 0.515, 0.513, 0.506, 0.503, 0.500, 0.497, 0.494, 0.495, 0.492, 0.489, 0.486, 0.487, 0.484, 0.481, 0.478, 0.476, 0.473, 0.470, 0.468, 0.466, 0.463, 0.461, 0.459, 0.457, 0.455, 0.453, 0.451, 0.449, 0.448, 0.446, 0.444, 0.443, 0.442, 0.441, 0.440, 0.439, 0.438, 0.437, 0.437, 0.437, 0.437, 0.437, 0.437, 0.437, 0.437, 0.438, 0.438, 0.439, 0.439, 0.440, 0.440, 0.441, 0.442, 0.442, 0.443, 0.444, 0.444, 0.445, 0.446, 0.447, 0.448, 0.449, 0.450, 0.451, 0.452, 0.453, 0.454, 0.454, 0.455, 0.456, 0.457, 0.457, 0.458, 0.458, 0.459, 0.459, 0.459, 0.460, 0.460, 0.460, 0.460 }, side = { 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, -0.003, -0.008, -0.014, -0.018, -0.022, -0.027, -0.032, -0.037, -0.041, -0.045, -0.049, -0.052, -0.054, -0.055, -0.053, -0.051, -0.045, -0.038, -0.037, -0.040, -0.042, -0.042, -0.040, -0.036, -0.029, -0.022, -0.016, -0.010, -0.004, 0.000, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.001, -0.001, -0.002, -0.003, -0.005, -0.007, -0.009, -0.007, 0.001, 0.001, 0.002, 0.004, 0.004, 0.003, 0.002, -0.001, -0.004, -0.006, -0.008, -0.010, -0.012, -0.013, -0.014, -0.015, -0.015, -0.016, -0.017, -0.017, -0.018, -0.018, -0.019, -0.019, -0.020, -0.021, -0.021, -0.022, -0.023, -0.023, -0.024, -0.024, -0.025, -0.026, -0.027, -0.028, -0.029, -0.031, -0.031, -0.032, -0.033, -0.034, -0.034, -0.033, -0.033, -0.033, -0.032, -0.032, -0.031, -0.030, -0.029, -0.028, -0.026, -0.025, -0.024, -0.022, -0.021, -0.019, -0.017, -0.016, -0.015, -0.013, -0.012, -0.011, -0.010, -0.009, -0.008, -0.007, -0.006, -0.005, -0.004, -0.003, -0.003, -0.002, -0.002, -0.001, -0.001, -0.000, -0.000, -0.000, 0.000, -0.000, -0.000, -0.000, -0.000, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, -0.000, -0.000, -0.000, 0.000, 0.000, 0.000, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } } } }
+
+function BX.enabled(hand, male)
+  local out = {}
+  if BX.crossOk() then out[#out + 1] = "cross" end
+  if S.stance == 0 or S.boxing then
+    out[#out + 1] = "hook"
+    if hand == "RIGHT" and not male and (not BX.profile or BX.profile("overhand")) then out[#out + 1] = "overhand" end
+  end
+  return out
+end
+-- at random, never the same twice in a row. BX.force: the simulator pins one
+function BX.pick(list, last)
+  local from = {}
+  for _, n in ipairs(list) do
+    if n == BX.force then return n end
+    if n ~= last or #list == 1 then from[#from + 1] = n end
+  end
+  return from[math.random(#from)]
+end
+
 function BX.ang(a) return math.atan2(math.sin(a), math.cos(a)) end
 function BX.ease(u) u = math.max(0, math.min(1, u)); return u * u * (3 - 2 * u) end
-function BX.profile()
-  if BX.idx then return BX.idx end
-  local ok, s = pcall(function() return Game.VMotionProfiles() end)
-  if not ok or type(s) ~= "string" then return nil end
-  for line in string.gmatch(s, "[^\n]+") do
-    local i, id = string.match(line, "^(%d+)|([^|]*)|")
-    if id == BX.profileId then BX.idx = tonumber(i); log("boxing profile is CTO profile " .. i); return BX.idx end
+function BX.profile(move)
+  local id = move == "overhand" and "melee_counter_overhand" or BX.profileId
+  BX.idx = BX.idx or {}
+  if BX.idx[id] then return BX.idx[id] end
+  local ok, list = pcall(function() return Game.VMotionProfiles() end)
+  if not ok or type(list) ~= "string" then return nil end
+  for line in string.gmatch(list, "[^\n]+") do
+    local i, got = string.match(line, "^(%d+)|([^|]*)|")
+    if got == id then BX.idx[id] = tonumber(i); log("boxing profile " .. id .. " is CTO profile " .. i); return BX.idx[id] end
   end
-  once("bxmissing", "animation profile " .. BX.profileId .. " is not installed: the cross plays")
+  once("bxmissing" .. id, "animation profile " .. id .. " is not installed: its counter does not play")
   return nil
 end
 -- S.stance: 0 All, 1 Select (only the styles switched on; Default = the cross and its double leg)
 -- hook and cross both allowed: the first is random, then never the same twice in a row
 function BX.crossOk() return S.stance == 0 or S.dflt == true end
-function BX.want()
-  if S.stance ~= 0 and not S.boxing then return false end
-  if not BX.crossOk() then return true end
-  if BX.last == nil then BX.last = math.random() < 0.5 and "box" or "cross" end
-  return BX.last ~= "box"
-end
+function BX.want() return S.stance == 0 or S.boxing == true end
 function BX.head(npc)
   local h = handPos(npc, "Head")
   if not h then pcall(function() local ok, xf = npc:GetSlotComponent():GetSlotTransform(cn("Head")); if ok and xf then h = xfPos(xf) end end) end
@@ -1303,8 +1325,10 @@ function BX.watch(p, dt)
   BX.start(p, npc, hand, rd, true)
 end
 
-function BX.start(p, npc, hand, d, early)
-  local idx = BX.profile()
+function BX.start(p, npc, hand, d, early, move)
+  move = move or "hook"
+  local M = BX.moves[move]
+  local idx = BX.profile(move)
   if not idx then return false end
   pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
   local prevCut, prevRate, prev = fullCut(), strikeRate(), meleeProfile()
@@ -1317,10 +1341,10 @@ function BX.start(p, npc, hand, d, early)
   local ul = math.sqrt(ux * ux + uy * uy)
   if ul < 1e-3 then local f = p:GetWorldForward(); ux, uy = f.x, f.y; ul = math.sqrt(ux * ux + uy * uy) end
   local male, fps = isMale(p), CFG.clipFps * rate
-  S.cur = { box = true, conf = false, npc = npc, hand = hand, t0 = S.clock, prevProfile = prev, prevRate = prevRate, prevCut = prevCut, fps = fps, hit = BX.clipHit / fps, len = (BX.frames - 1) / fps,
-            tHang = BX.pass, v0 = { x = vp.x, y = vp.y, z = vp.z }, ux = ux / ul, uy = uy / ul, from = { x = np.x, y = np.y, z = np.z }, fired = false, moved = 0, held = 0, high = 0,
-            male = male, box1 = (male and BX.male or BX.female)[hand == "LEFT" and "R" or "L"], step = CFG.stepMax }
-  log(("COUNTER boxing (%s V, %s hook): his %s hand at %.2f m, %s | profile %d -> %d (%s) | clip %d %s, speed %.2f, cut %s, hook at %.2f s"):format(male and "male" or "female", hand == "LEFT" and "right" or "left", hand, d,
+  S.cur = { box = true, conf = false, npc = npc, hand = hand, t0 = S.clock, prevProfile = prev, prevRate = prevRate, prevCut = prevCut, fps = fps, hit = M.clipHit / fps, len = (M.frames - 1) / fps, move = move, frames = M.frames, home = M.home, pass = M.pass,
+            tHang = M.pass, v0 = { x = vp.x, y = vp.y, z = vp.z }, ux = ux / ul, uy = uy / ul, from = { x = np.x, y = np.y, z = np.z }, fired = false, moved = 0, held = 0, high = 0,
+            male = male, box1 = M.box or (male and BX.male or BX.female)[hand == "LEFT" and "R" or "L"], step = CFG.stepMax }
+  log(("COUNTER boxing (%s V, %s %s): his %s hand at %.2f m, %s | profile %d -> %d (%s) | clip %d %s, speed %.2f, cut %s, hook at %.2f s"):format(male and "male" or "female", (hand == "LEFT" or move == "overhand") and "right" or "left", move == "overhand" and "overhand" or "hook", hand, d,
       early and "on his arm" or "at the block", prev, idx, okP and "ok" or "FAILED", code, okK and ("playing, " .. tostring(fr) .. " frames") or "FAILED", rate, tostring(cut), S.cur.hit))
   return true
 end
@@ -1336,16 +1360,17 @@ function BX.confirm(p)
     log(("  the hit says his %s hand (%s), V's clip is for his %s"):format(h.hand, h.why, c.hand))
     if t < 0.17 then                                 -- early enough to take the right clip
       local d = math.sqrt((c.from.x - c.v0.x) ^ 2 + (c.from.y - c.v0.y) ^ 2)
-      BX.off("the other hand", true); if not BX.start(p, h.npc, h.hand, d, false) then return false end
+      local move = BX.pick(BX.enabled(h.hand, c.male), nil); if move == "cross" then move = "hook" end
+      BX.off("the other hand", true); if not BX.start(p, h.npc, h.hand, d, false, move) then return false end
       c, t = S.cur, 0
     end
   end
-  c.conf, BX.last = true, "box"
+  c.conf, BX.last = true, c.move
   pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
   c.hp0 = healthPct(c.npc)
   c.hpPred = c.hp0 and (c.hp0 - (S.drop or CFG.dropEst)) or nil
   c.sev = (c.hpPred and stuns(c.hpPred)) and CFG.sevStun or CFG.sevStagger
-  local okS, n, wait = setSeverity(c.sev), setTiming(c.hit - t), BX.pass - t
+  local okS, n, wait = setSeverity(c.sev), setTiming(c.hit - t), c.pass - t
   if wait > 0.02 then c.waited = wait; hangHim(c.npc, wait) end
   local okL, errL = pcall(lockHim, c.npc, S.clock + c.len - t)
   if not okL then log("his attacks could not be locked: " .. tostring(errL)) end
@@ -1373,20 +1398,29 @@ function BX.wait(p, c, t)
   if not ok then once("bxplace", "boxing placement failed: " .. tostring(err)) end
 end
 
--- at the perfect block: the hook or the cross
+function BX.impact(c)
+  if not (c.box and c.move == "overhand") or c.hitFx then return end
+  c.hitFx = true
+  pcall(function() GetMod("CompleteThirdPersonOverhaul").state.vmImpact(CFG.tdBeats[#CFG.tdBeats][2], CFG.tdBeats[#CFG.tdBeats][3]) end)
+  local ok, r = pcall(function() local sys = tdSystem(); if not sys:Bleeds(c.npc) then return "he does not bleed" end; return sys:Spray(c.npc, cn("blood_nose_punch_strong")) end)
+  log("  overhand lands: blood " .. (ok and (r == "" and "ok" or tostring(r)) or ("FAILED: " .. tostring(r))))
+end
+
+-- at the perfect block: the hook, the overhand or the cross
 function BX.route(p)
   BX.used = S.block.at                               -- this press has had its perfect block: no duck on top of its counter
   local h, why = S.last, BX.want() and "the boxing counter cannot play" or "no style with animations is on"
   log("stance: " .. STANCES[S.stance or 1].name .. (S.stance == 1 and (", Default " .. (S.dflt and "on" or "off") .. ", Boxing " .. (S.boxing and "on" or "off")) or ""))
-  if h and BX.want() and BX.profile() and S.clock - h.t <= CFG.hitAge then
+  local move = h and BX.pick(BX.enabled(h.hand, isMale(p)), BX.last) or nil
+  if h and BX.want() and move ~= "cross" and BX.profile(move) and S.clock - h.t <= CFG.hitAge then
     local a, b = h.npc:GetWorldPosition(), p:GetWorldPosition()
     local d = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
     if d > math.min(BX.maxD, CFG.maxPull) then why = ("he is %.2f m away"):format(d)
-    elseif BX.start(p, h.npc, h.hand, d, false) then BX.confirm(p); return end
+    elseif BX.start(p, h.npc, h.hand, d, false, move) then BX.confirm(p); return end
   end
   -- the cross and its double leg are Default's: with Default off they never play
   if not BX.crossOk() then log("no counter of ours (" .. why .. "): the game's own"); return end
-  if BX.want() then log("boxing: " .. why .. ": the cross") end
+  if BX.want() and move ~= "cross" then log("boxing: " .. why .. ": the cross") end
   startCounter(p)
   if S.cur then BX.last = "cross" end
 end
@@ -1417,7 +1451,7 @@ function BX.place(p, c, t)
   local F = F0 + turn * w
   if c.tdDir then F = math.atan2(c.tdDir.y, c.tdDir.x) end
   local fx, fy = math.cos(F), math.sin(F)
-  local fr = math.max(0, math.min(BX.frames - 1, t * c.fps)); local i = math.floor(fr)
+  local fr = math.max(0, math.min(c.frames - 1, t * c.fps)); local i = math.floor(fr)
   local function at(T) local a = T[i + 1]; return a + (T[math.min(#T, i + 2)] - a) * (fr - i) end
   local ah, le = at(b.travel), at(b.side)
   local x, y = c.v0.x + dx * step * w + fx * ah - fy * le, c.v0.y + dy * step * w + fy * ah + fx * le
@@ -1432,8 +1466,8 @@ function BX.place(p, c, t)
   if t >= c.hit and not c.said then
     c.said = true
     local ax, ay = H.x - x + fx * ah - fy * le, H.y - y + fy * ah + fx * le
-    log(("  at the hook: his head joint %.2f m ahead (%.2f wanted), %+.2f m left (%+.2f), %.2f m up (1.35 in the preview, good 1.28-1.50) | V stepped %+.2f m, turned %.0f deg"):format(
-        ax * fx + ay * fy, b.head[1], -ax * fy + ay * fx, b.head[2], H.z - vp.z, step, math.deg(turn)))
+    log(("  at the hook: his head joint %.2f m ahead (%.2f wanted), %+.2f m left (%+.2f), %.2f m up (%s) | V stepped %+.2f m, turned %.0f deg"):format(
+        ax * fx + ay * fy, b.head[1], -ax * fy + ay * fx, b.head[2], H.z - vp.z, c.move == "overhand" and "overhand: 1.37 in the preview" or "1.35 in the preview, good 1.28-1.50", step, math.deg(turn)))
   end
   c.sx, c.sy = 0, 0
   local dz, lim = vp.z - c.v0.z, 0.04 + CFG.slope * math.abs(step)
@@ -1486,7 +1520,7 @@ local function tick(p, dt)
   -- the game's damage from V arrived last frame (its health pool is settled now): the finisher with it
   if c.dmgAt and S.clock > c.dmgAt then fireFinisher(c, ("his damage %s, %+.2f s from the fist"):format(c.dmg or "?", c.dmgAt - c.t0 - c.hit)) end
   if t >= c.hit + CFG.hitWait then fireFinisher(c, "no damage from V arrived") end
-  if c.box and c.fired and t >= c.hit + BX.home then BX.handoff(p, c); return end
+  if c.box and c.fired and t >= c.hit + c.home then BX.handoff(p, c); return end
   if t >= c.len then finish("done"); return end
   -- 1.3.1: CTO's heavy flinch on V (his blocked punch counted as a hit) cut short at the start of the move
   if t <= CFG.flinchCut then
@@ -1513,7 +1547,7 @@ end
 
 -- ---------------------------------------------------------------- hooks
 registerForEvent("onInit", function()
-  log("Melee Counterattack 1.6.0 loaded")
+  log("Melee Counterattack 1.7.0 loaded")
   tdWatchTime()
   local okT = tdSystem() ~= nil
   log("takedown helper " .. (okT and "ok" or "MISSING"))
