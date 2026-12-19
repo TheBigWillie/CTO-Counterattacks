@@ -1,6 +1,6 @@
 # CTO Melee Counterattack
 
-Melee counterattack mod for Cyberpunk 2077 (v1.6.0). Timed block vs an enemy's fist / Gorilla Arms attack -> parry + cross; hold Block -> counter takedown. Third person.
+Melee counterattack mod for Cyberpunk 2077 (v1.7.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook or overhand counter; hold Block -> counter takedown. Third person.
 
 This module comes with a mod menu that offers users to calibrate their counter defense
 experience ranging from perfect block distance to preference on enemy health
@@ -32,6 +32,8 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 
 **Requires:** Complete Third Person Overhaul (CTO) and Codeware.
 
+**Note:** this mod's `melee_counter` packs may show up under Community animations in CTO's menu. Leave them unpicked; the mod uses them by itself.
+
 [**Download the mod (ZIP)**](https://github.com/TheBigWillie/CTO-Counterattacks/archive/refs/heads/main.zip)
 
 ## Install
@@ -42,7 +44,12 @@ Copy the `archive`, `bin`, `r6` and `red4ext` folders from the ZIP into your Cyb
 
 Every new version of the mod is logged here. Entries are grouped as **Added**, **Changed**, **Fixed** and **Removed**.
 
-### 1.6.0 (current)
+### 1.7.0 (current)
+- **Added:** Overhand counter against an enemy's right punch (female V only): V leans back out of it, steps in and throws a right overhand that cuts down and across.
+- **Added:** `melee_counter_overhand` CTO profile.
+- **Changed:** Boxing counters are now picked at random between the cross, the hook and the overhand, never the same twice in a row.
+
+### 1.6.0
 - **Added:** Timed block against an enemy's fist / Gorilla Arms attack triggers a parry followed by a cross counter.
 - **Added:** Hold Block to perform a counter takedown.
 - **Added:** `melee_counter` and `melee_counter_boxing` CTO profiles (male and female), third person.

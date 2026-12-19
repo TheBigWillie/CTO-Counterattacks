@@ -1,3 +1,4 @@
 name=Melee Counter Boxing
 author=
 version=1.0.0
+menu=hidden
