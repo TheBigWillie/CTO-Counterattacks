@@ -169,6 +169,34 @@ local CFG = {
   log         = true,
 }
 
+-- 1.9.0: the boxing takedown (hold Block in the Boxing style): jab, cross, body shot, lead uppercut, power hook, he is knocked out.
+-- Its own times, camera beats, marks, blood and cries; the clips are mc_bx_* in the archive. Which V and which enemy body have clips:
+CFG.tdBoxClips = { f_ma = true, m_ma = true, f_mb = true, m_mb = true, f_wa = true, m_wa = true, f_mf = true, m_mf = true, f_mm = true, m_mm = true }
+CFG.tdBox = {
+  tdLen   = 118 / 30,
+  tdDown  = 2.770,                 -- his back is on the floor
+  tdKo    = 3.320,                 -- V is off him
+  tdKill  = 2.378,                 -- the power hook: the killcam's impact
+  tdCamLow = 0.0,
+  tdCamUp = 3.010,
+  tdBeats = { { 0.911, 1.0, 0.7 }, { 1.122, 1.6, 1.0 }, { 1.567, 2.0, 1.3 }, { 1.944, 2.8, 1.7 }, { 2.378, 3.6, 2.2 } },
+  tdMarks = { { 0.911, "jab" }, { 1.122, "cross" }, { 1.567, "body shot" }, { 1.944, "uppercut" }, { 2.378, "hook, out" } },
+  tdBlood = {
+    { at = 1.122, fx = "blood_nose_punch_strong", cyber = "hacks_cyberware_malfunction" },
+    { at = 1.155, stain = 0, name = "nose", slot = "Head", deep = 1, x = 0.000, y = -0.118, z = 0.014 },
+    { at = 1.944, fx = "blood_mouth_punch_strong" },
+    { at = 1.977, stain = 2, name = "mouth", slot = "Head", deep = 1, x = -0.034, y = -0.110, z = -0.018 },
+    { at = 2.150, stain = 1, name = "drip", slot = "Head", deep = 1, x = -0.020, y = -0.114, z = 0.008 },
+    { at = 2.378, fx = "blood_nose_punch_strong", cyber = "hacks_cyberware_malfunction" },
+    { at = 2.400, fx = "blood_mouth_punch_strong" },
+    { at = 2.411, stain = 6, name = "full", slot = "Head", deep = 1, x = 0.010, y = -0.118, z = -0.006 },
+    { at = 2.438, stain = 7, name = "chest", slot = "Chest", deep = 2, x = 0.085, y = -0.175, z = 0.020 },
+    { at = 2.560, stain = 8, name = "run", slot = "Head", deep = 1, x = -0.012, y = -0.116, z = -0.004 },
+    { at = 2.830, stain = 9, name = "pool", slot = "Head", deep = 1, x = -0.045, y = -0.100, z = -0.030 },
+  },
+  tdCries = { { 82 / 90 }, { 141 / 90 }, { 214 / 90, true } },          -- s, long (the clips of the man and the woman carry their own: this is for the big bodies)
+}
+
 -- where the clip itself goes (m along the line to him / to her left), a frame each: female V's, then male V's
 CFG.female.travel = { 0.000, 0.001, 0.002, 0.006, 0.015, 0.037, 0.079, 0.132, 0.148, 0.147, 0.137, 0.127, 0.121, 0.120, 0.122, 0.125,
                   0.128, 0.131, 0.133, 0.135, 0.137, 0.139, 0.141, 0.143, 0.145, 0.147, 0.149, 0.151, 0.153, 0.155, 0.157, 0.160,
@@ -879,6 +907,11 @@ end
 local function tdLoad(p)                             -- only the clips of the player's own V
   local sys = tdSystem(); sys:Load(isMale(p)); return sys:State()
 end
+local function TD(bx) return bx and CFG.tdBox or CFG end        -- the takedown's own numbers: the boxing one's or the double leg's
+local function tdBoxHas(p, c, sys)                       -- does the boxing takedown have clips for this V and this enemy body
+  local ok, b = pcall(function() return sys:Body(c.npc) end)
+  return ok and CFG.tdBoxClips[(isMale(p) and "m" or "f") .. "_" .. tostring(b)] == true
+end
 local function ctoCore() local m = nil; pcall(function() m = GetMod("CompleteThirdPersonOverhaul") end); return m end
 
 -- why this counter cannot become a takedown (nil = it can). The floor is looked at when it is due: V moves until then
@@ -886,9 +919,10 @@ local function tdGate(p, c)
   if not CFG.tdOn then return "switched off" end
   if CFG.tdHealth <= 0 then return "takedowns are off in the settings (0%)" end
   if c.hp0 and c.hp0 > CFG.tdHealth then return ("his health %.0f%% is above the setting, %.0f%%"):format(c.hp0, CFG.tdHealth) end
-  if c.box and not BX.crossOk() then return "the double leg belongs to Default, which is off" end
   local sys = tdSystem()
   if not sys then return "the script helper is missing" end
+  c.bx = c.box and tdBoxHas(p, c, sys) or false          -- a boxing counter takes the boxing takedown where it has clips
+  if c.box and not c.bx and not BX.crossOk() then return "the double leg belongs to Default, which is off" end
   local ok, r = pcall(function() return sys:Check(p, c.npc) end)
   if not ok then return "the check failed: " .. tostring(r) end
   if r ~= "" then return r end
@@ -961,14 +995,14 @@ local function camOn(p, d)
       local okT, errT = pcall(camTurn, k, ctoCore().state)
       if not okT then once("camturn", "the killcam could not be turned (CTO changed?): " .. tostring(errT)) end
       return { phase = d.t1 and "in_ws" or "start", running = S.td == d, pairStarted = d.t1 ~= nil, tWs = d.t1 and S.clock - d.t1 or nil, tag = d.tag, view = "tpp",
-               clipLength = CFG.tdLen, move = "mc_double_leg", tails = 0, killAt = CFG.tdKill, runin = false }
+               clipLength = TD(d.bx).tdLen, move = d.bx and "mc_boxing" or "mc_double_leg", tails = 0, killAt = TD(d.bx).tdKill, runin = false }
     end
     mod.GetVictim = function() return d.npc end
     mod.GetPairCentre = function()
       local a, b = p:GetWorldPosition(), d.npc:GetWorldPosition()
       local t = d.t1 and S.clock - d.t1 or 0
       local function e(u) u = math.max(0, math.min(1, u)); return u * u * (3 - 2 * u) end
-      local low = CFG.tdCamLow * (e((t - 0.6) / 0.6) - e((t - CFG.tdCamUp) / 0.8))          -- the shot goes down to the floor with them, and up with her
+      local low = TD(d.bx).tdCamLow * (e((t - 0.6) / 0.6) - e((t - TD(d.bx).tdCamUp) / 0.8))          -- the shot goes down to the floor with them, and up with her
       k.low = low
       return Vector4.new((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2 - low, 1)
     end
@@ -998,7 +1032,7 @@ local function tdPlan(p, c)
   local turn = sys:Turn()
   local a = math.rad(turn)
   local body = sys:Body(c.npc)
-  c.plan = { slope = sys:Slope(), turn = turn, at = S.clock, body = body, tag = ("mc_dl_%s_%s_%s%d"):format(isMale(p) and "m" or "f", body, c.hand == "LEFT" and "b" or "a", sys:Slope()) }
+  c.plan = { slope = sys:Slope(), turn = turn, at = S.clock, body = body, bx = c.bx, tag = ("mc_%s_%s_%s_%s%d"):format(c.bx and "bx" or "dl", isMale(p) and "m" or "f", body, c.hand == "LEFT" and "b" or "a", sys:Slope()) }
   if turn ~= 0 then c.tdDir = { x = c.ux * math.cos(a) - c.uy * math.sin(a), y = c.ux * math.sin(a) + c.uy * math.cos(a) } end
   log(("  ground: slope %+.2f m per metre, where he lies at most %+.2f m off it, V turns %.0f deg -> %s"):format((c.plan.slope - 6) * 0.04, sys:Off(), turn, c.plan.tag))
   return true
@@ -1018,9 +1052,9 @@ local function tdStart(p, c)
     pcall(function() m.TakedownMove(false, "not started") end)
     log("  the pair did not start (" .. tostring(r) .. "): the cross plays"); return false
   end
-  if S.lock then S.lock.untilT = S.clock + CFG.tdLen + 3 end
+  if S.lock then S.lock.untilT = S.clock + TD(c.plan.bx).tdLen + 3 end
   local vp, np = p:GetWorldPosition(), c.npc:GetWorldPosition()
-  S.td = { npc = c.npc, c = c, t0 = S.clock, phase = "wait", tag = c.plan.tag, body = c.plan.body, beat = 1, blood = 1, cry = 1, prot = S.clock, v = vp, n = np, mark = 1, n0 = { x = np.x, y = np.y }, worstV = 0, worstN = 0, worstDt = 0 }
+  S.td = { npc = c.npc, c = c, t0 = S.clock, phase = "wait", tag = c.plan.tag, body = c.plan.body, bx = c.plan.bx, beat = 1, blood = 1, cry = 1, prot = S.clock, v = vp, n = np, mark = 1, n0 = { x = np.x, y = np.y }, worstV = 0, worstN = 0, worstDt = 0 }
   S.cur = nil
   camOn(p, S.td)
   return true
@@ -1048,7 +1082,7 @@ local function tdEnd(p, why)
   S.td = nil
   tdRestore(d)
   local sys = tdSystem()
-  if d.t1 and not d.ko and S.clock - d.t1 >= CFG.tdDown and p then tdKnockOut(p, d, "cut short on the ground") end
+  if d.t1 and not d.ko and S.clock - d.t1 >= TD(d.bx).tdDown and p then tdKnockOut(p, d, "cut short on the ground") end
   if d.ko and not d.letGo then d.letGo = true; pcall(function() if sys:InPair(d.npc) then sys:LetGo(d.npc) end end) end
   pcall(function() sys:Unprotect(p, d.npc) end)
   pcall(function() ctoCore().TakedownMove(false, "Melee Counterattack") end)
@@ -1123,9 +1157,9 @@ local function tdTick(p, dt)
     d.worstDt = math.max(d.worstDt, dt)
   end
   d.v, d.n = vp, np
-  local bt = CFG.tdBeats[d.beat]                     -- the camera feels the collision, the floor and every punch (CTO's own camera beat)
+  local bt = TD(d.bx).tdBeats[d.beat]                     -- the camera feels the collision, the floor and every punch (CTO's own camera beat)
   if bt and t >= bt[1] then d.beat = d.beat + 1; pcall(function() st.vmImpact(bt[2], bt[3]) end) end
-  local bl = CFG.tdBlood[d.blood]                    -- from punch 3 on: the spray as the fist lands, the stain as it comes off his face
+  local bl = TD(d.bx).tdBlood[d.blood]                    -- from punch 3 on: the spray as the fist lands, the stain as it comes off his face
   while bl and t >= bl.at do
     d.blood = d.blood + 1
     if d.bleeds == nil then d.bleeds = sys:Bleeds(d.npc) == true end
@@ -1139,15 +1173,15 @@ local function tdTick(p, dt)
       okB, r = pcall(function() return sys:Stain(d.npc, cn(bl.slot), bl.stain, bl.x, bl.y - ((CFG.tdDepth[d.body] or {})[bl.deep] or 0), bl.z * side, CFG.tdBloodStay) end)
     end
     if what then log(("  %.3f s %s (due %.3f): %s"):format(t, what, bl.at, okB and (r == "" and "ok" or tostring(r)) or ("FAILED: " .. tostring(r)))) end
-    bl = CFG.tdBlood[d.blood]
+    bl = TD(d.bx).tdBlood[d.blood]
   end
-  local cr = (d.body == "mb" or d.body == "mm") and CFG.tdCries[d.cry]          -- men and women share these bodies: the cry is picked here
+  local cr = (d.body == "mb" or d.body == "mm") and TD(d.bx).tdCries[d.cry]          -- men and women share these bodies: the cry is picked here
   if cr and t >= cr[1] then
     d.cry = d.cry + 1
     local okC, rC = pcall(function() return sys:Cry(d.npc, cr[2]) end)
     if not okC then once("tdcry", "his cry could not be played: " .. tostring(rC)) end
   end
-  local mk = CFG.tdMarks[d.mark]
+  local mk = TD(d.bx).tdMarks[d.mark]
   if mk and t >= mk[1] then
     d.mark = d.mark + 1
     log(("  %.3f s %s | %s | in the pair: V %s, he %s"):format(t, mk[2], tostring(sys:Look(p, d.npc)), tostring(inV), tostring(inN)))
@@ -1159,7 +1193,7 @@ local function tdTick(p, dt)
     d.held = h
   end
   if dead then pcall(function() sys:LetGoV(p) end); tdEnd(p, "he died"); return end
-  if t >= CFG.tdKo and not d.ko then tdKnockOut(p, d, ("%.2f s in"):format(t)) end
+  if t >= TD(d.bx).tdKo and not d.ko then tdKnockOut(p, d, ("%.2f s in"):format(t)) end
   if d.ko and not d.letGo then                        -- his body goes limp first, then the clip lets him go
     if d.boss and not d.beaten then
       d.beaten = sys:BossDown(d.npc) ~= ""
@@ -1172,8 +1206,8 @@ local function tdTick(p, dt)
       if inN then pcall(function() sys:LetGo(d.npc) end) end
     end
   end
-  if not inV then tdEnd(p, t >= CFG.tdKo and "done" or "V left it early"); return end
-  if t > CFG.tdLen + 0.6 then pcall(function() sys:LetGoV(p) end); tdEnd(p, "V's clip did not end by itself") end
+  if not inV then tdEnd(p, t >= TD(d.bx).tdKo and "done" or "V left it early"); return end
+  if t > TD(d.bx).tdLen + 0.6 then pcall(function() sys:LetGoV(p) end); tdEnd(p, "V's clip did not end by itself") end
 end
 
 -- he must stay down: read for 15 s

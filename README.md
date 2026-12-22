@@ -1,6 +1,6 @@
 # CTO Melee Counterattack
 
-Melee counterattack mod for Cyberpunk 2077 (v1.8.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook or overhand counter; hold Block -> counter takedown. Third person.
+Melee counterattack mod for Cyberpunk 2077 (v1.9.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook or overhand counter; hold Block -> counter takedown. Third person.
 
 This module comes with a mod menu that offers users to calibrate their counter defense
 experience ranging from perfect block distance to preference on enemy health
@@ -44,7 +44,12 @@ Copy the `archive`, `bin`, `r6` and `red4ext` folders from the ZIP into your Cyb
 
 Every new version of the mod is logged here. Entries are grouped as **Added**, **Changed**, **Fixed** and **Removed**.
 
-### 1.8.0 (current)
+### 1.9.0 (current)
+- **Added:** Boxing counter takedown (hold Block with the Boxing style): V works the enemy over with a jab, cross, body shot, uppercut and hook, then puts them down, with sound and blood. For female and male V.
+- **Added:** The boxing takedown works against all five NPC body sizes (average man, big, fat, massive and woman).
+- **Changed:** Any body without a boxing takedown clip falls back to the double leg takedown, which is unchanged.
+
+### 1.8.0
 - **Added:** Overhand counter for male V.
 - **Added:** Mirrored overhand against an enemy's left punch, for female and male V.
 
