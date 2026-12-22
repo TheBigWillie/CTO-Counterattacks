@@ -37,6 +37,8 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 | Version | Download |
 |---|---|
 | 1.9.0 | [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip) |
+| 1.8.0 | [Melee-Counterattack-1.8.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.8.0/Melee-Counterattack-1.8.0.zip) |
+| 1.7.0 | [Melee-Counterattack-1.7.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.7.0/Melee-Counterattack-1.7.0.zip) |
 
 **Requires:** Complete Third Person Overhaul (CTO) and Codeware.
 
