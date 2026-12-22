@@ -30,6 +30,14 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 
 ## Download
 
+**Latest (1.9.0):** [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip)
+
+**All releases:** [Releases page](https://github.com/TheBigWillie/CTO-Counterattacks/releases)
+
+| Version | Download |
+|---|---|
+| 1.9.0 | [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip) |
+
 **Requires:** Complete Third Person Overhaul (CTO) and Codeware.
 
 **Note:** this mod's `melee_counter` packs may show up under Community animations in CTO's menu. Leave them unpicked; the mod uses them by itself.
