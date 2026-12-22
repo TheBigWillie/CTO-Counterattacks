@@ -34,7 +34,7 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 
 **Note:** this mod's `melee_counter` packs may show up under Community animations in CTO's menu. Leave them unpicked; the mod uses them by itself.
 
-[**Download the mod (ZIP)**](https://github.com/TheBigWillie/CTO-Counterattacks/archive/refs/heads/main.zip)
+
 
 ## Install
 
