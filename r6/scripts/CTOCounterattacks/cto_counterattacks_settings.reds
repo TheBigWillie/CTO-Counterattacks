@@ -133,7 +133,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Karate")
-  @runtimeProperty("ModSettings.description", "Used when Stance is Select. This style has no animations yet.")
+  @runtimeProperty("ModSettings.description", "Used when Stance is Select. V shoves the enemy back with both palms and lands a jumping high kick.")
   @runtimeProperty("ModSettings.order", "26")
   public let karate: Bool = false;
 

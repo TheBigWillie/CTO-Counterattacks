@@ -197,6 +197,25 @@ CFG.tdBox = {
   tdCries = { { 82 / 90 }, { 141 / 90 }, { 214 / 90, true } },          -- s, long (the clips of the man and the woman carry their own: this is for the big bodies)
 }
 
+-- the Karate counter: V shoves him back with both palms (that is the parry), jumps, high kick to the side of his head. A pair, started
+-- as the takedowns are, but nobody is knocked out: he is let go on his feet. Clips: mc_ka_<V>_<his body>_<b his left punch, a his right><slope 0-12, 6 = flat>
+CFG.kaClips = { f_ma_b = true, f_ma_a = true, f_wa_b = true, f_wa_a = true, f_mb_b = true, f_mb_a = true, f_mf_b = true, f_mf_a = true, f_mm_b = true, f_mm_a = true, m_ma_b = true, m_ma_a = true, m_wa_b = true, m_wa_a = true, m_mb_b = true, m_mb_a = true, m_mf_b = true, m_mf_a = true, m_mm_b = true, m_mm_a = true }
+CFG.tdKa = {
+  kickMax = 15,                    -- percent of his health at most
+  tdLen = 177 / 90, tdDown = 1e9, tdKo = 1e9,       -- no floor, no knock-out
+  kick = 70 / 90,                  -- s: the foot lands: damage and blood
+  still = 1.4, stagRate = 1.8,    -- s he may stand on the spot after the pair; the speed of his stagger
+  near = 0.4, far = 1.8,           -- m between them for it to start (the clip: 1.26)
+  root = { ma = { 1.254, 0.138 }, wa = { 1.294, 0.138 }, mb = { 1.434, 0.188 }, mf = { 1.394, 0.138 }, mm = { 1.284, 0.158 } },   -- where each body starts, seen from V: m ahead, m to V's left (his left punch)
+  tdBeats = { { 0.190, 1.2, 0.8 }, { 0.778, 3.6, 2.2 } },
+  tdMarks = { { 0.190, "the push" }, { 0.778, "the kick" }, { 1.500, "V lands" } },
+  tdBlood = { { at = 0.778, fx = "blood_nose_punch_strong", cyber = "hacks_cyberware_malfunction" }, { at = 0.778, fx = "blood_mouth_punch_strong" },
+    -- blood that stays, as in the boxing takedown; once per enemy while it lasts, however often he is kicked
+    { at = 0.778, stain = 0, once = true, name = "nose", slot = "Head", deep = 1, x = 0.000, y = -0.118, z = 0.014 },
+    { at = 0.778, stain = 2, once = true, name = "mouth", slot = "Head", deep = 1, x = -0.034, y = -0.110, z = -0.018 } },
+  tdCries = { { 0.778 } },
+}
+
 -- where the clip itself goes (m along the line to him / to her left), a frame each: female V's, then male V's
 CFG.female.travel = { 0.000, 0.001, 0.002, 0.006, 0.015, 0.037, 0.079, 0.132, 0.148, 0.147, 0.137, 0.127, 0.121, 0.120, 0.122, 0.125,
                   0.128, 0.131, 0.133, 0.135, 0.137, 0.139, 0.141, 0.143, 0.145, 0.147, 0.149, 0.151, 0.153, 0.155, 0.157, 0.160,
@@ -332,7 +351,7 @@ local ROWS = {
   { key = "wrestling", get = "Wrestling", kind = "bool", def = false, style = true, name = "Wrestling",
     tip = "Used when Stance is Select. This style has no animations yet." },
   { key = "karate", get = "Karate", kind = "bool", def = false, style = true, name = "Karate",
-    tip = "Used when Stance is Select. This style has no animations yet." },
+    tip = "Used when Stance is Select. V shoves the enemy back with both palms and lands a jumping high kick." },
   { key = "judo", get = "Judo", kind = "bool", def = false, style = true, name = "Judo",
     tip = "Used when Stance is Select. This style has no animations yet." },
 }
@@ -372,7 +391,7 @@ end
 -- the settings into CFG, at the start of a counter
 local function applySettings()
   local v = readSettings()
-  S.boxing, S.dflt = v.boxing, v.defaultStyle
+  S.boxing, S.dflt, S.karate = v.boxing, v.defaultStyle, v.karate
   if v.stance ~= (S.stance or -1) then
     for k, x in pairs(BASE) do CFG[k] = x end
     for k, x in pairs(STANCES[v.stance].set) do CFG[k] = x end
@@ -907,7 +926,7 @@ end
 local function tdLoad(p)                             -- only the clips of the player's own V
   local sys = tdSystem(); sys:Load(isMale(p)); return sys:State()
 end
-local function TD(bx) return bx and CFG.tdBox or CFG end        -- the takedown's own numbers: the boxing one's or the double leg's
+local function TD(bx) if bx == "karate" then return CFG.tdKa end return bx and CFG.tdBox or CFG end        -- the takedown's own numbers: the boxing one's or the double leg's
 local function tdBoxHas(p, c, sys)                       -- does the boxing takedown have clips for this V and this enemy body
   local ok, b = pcall(function() return sys:Body(c.npc) end)
   return ok and CFG.tdBoxClips[(isMale(p) and "m" or "f") .. "_" .. tostring(b)] == true
@@ -1039,6 +1058,7 @@ local function tdPlan(p, c)
 end
 
 local function tdStart(p, c)
+  if BX.ka.solo then BX.ka.soloEnd("a new pair") end
   local sys, m = tdSystem(), ctoCore()
   local t = S.clock - c.t0
   local look = "?"; pcall(function() look = sys:Look(p, c.npc) end)
@@ -1056,7 +1076,7 @@ local function tdStart(p, c)
   local vp, np = p:GetWorldPosition(), c.npc:GetWorldPosition()
   S.td = { npc = c.npc, c = c, t0 = S.clock, phase = "wait", tag = c.plan.tag, body = c.plan.body, bx = c.plan.bx, beat = 1, blood = 1, cry = 1, prot = S.clock, v = vp, n = np, mark = 1, n0 = { x = np.x, y = np.y }, worstV = 0, worstN = 0, worstDt = 0 }
   S.cur = nil
-  camOn(p, S.td)
+  if S.td.bx ~= "karate" then camOn(p, S.td) end      -- a counter keeps the gameplay camera
   return true
 end
 
@@ -1085,6 +1105,7 @@ local function tdEnd(p, why)
   if d.t1 and not d.ko and S.clock - d.t1 >= TD(d.bx).tdDown and p then tdKnockOut(p, d, "cut short on the ground") end
   if d.ko and not d.letGo then d.letGo = true; pcall(function() if sys:InPair(d.npc) then sys:LetGo(d.npc) end end) end
   pcall(function() sys:Unprotect(p, d.npc) end)
+  if d.bx == "karate" then pcall(BX.ka.done, d, sys) end
   pcall(function() ctoCore().TakedownMove(false, "Melee Counterattack") end)
   pcall(unlockHim, "the takedown is over")
   if d.t1 then log(d.early and ("  he was limp for %d frames of his clip"):format(d.early) or "  his clip played to the knock-out: never limp") end
@@ -1128,7 +1149,7 @@ local function tdTick(p, dt)
   local sys = tdSystem()
   local st = ctoCore().state
   st.xnTdChk = st.clock + 1                          -- CTO's check "is a move of my own running": this one is ours
-  if S.clock - d.prot > 2.5 then d.prot = S.clock; pcall(function() sys:Protect(p, nil) end) end   -- V's only: renewing his let the game switch his ragdoll back on
+  if S.clock - d.prot > 2.5 and not d.free then d.prot = S.clock; pcall(function() sys:Protect(p, nil) end) end   -- V's only: renewing his let the game switch his ragdoll back on
   local inV, inN = sys:InPair(p), sys:InPair(d.npc)
   local dead = false
   pcall(function() dead = d.npc:IsDead() end)
@@ -1167,7 +1188,7 @@ local function tdTick(p, dt)
     if bl.fx then
       if d.bleeds then what = bl.fx else what = bl.cyber end
       if what then okB, r = pcall(function() return sys:Spray(d.npc, cn(what)) end) end
-    elseif d.bleeds then
+    elseif d.bleeds and not (bl.once and BX.ka.stained(d.npc, bl.name)) then
       what = "blood on him: " .. bl.name
       local side = d.c.hand == "LEFT" and -1 or 1      -- his left punch: the mirrored pair
       okB, r = pcall(function() return sys:Stain(d.npc, cn(bl.slot), bl.stain, bl.x, bl.y - ((CFG.tdDepth[d.body] or {})[bl.deep] or 0), bl.z * side, CFG.tdBloodStay) end)
@@ -1186,13 +1207,14 @@ local function tdTick(p, dt)
     d.mark = d.mark + 1
     log(("  %.3f s %s | %s | in the pair: V %s, he %s"):format(t, mk[2], tostring(sys:Look(p, d.npc)), tostring(inV), tostring(inN)))
   end
-  if not d.ko then
+  if d.bx == "karate" then BX.ka.tick(p, d, t, sys) end
+  if not d.ko and not d.down then
     local h = sys:HoldTick(d.npc)
     if h ~= "" and h ~= d.held then log(h == "limp" and ("  HE WENT LIMP BY HIMSELF %.2f s in: put back into the clip"):format(t) or ("  something switched his ragdoll on %.2f s in: off again"):format(t)) end
     if h == "limp" then d.early = (d.early or 0) + 1 elseif d.held == "limp" then log(("  back in the clip %.2f s in"):format(t)) end
     d.held = h
   end
-  if dead then pcall(function() sys:LetGoV(p) end); tdEnd(p, "he died"); return end
+  if dead and not d.down then pcall(function() sys:LetGoV(p) end); tdEnd(p, "he died"); return end
   if t >= TD(d.bx).tdKo and not d.ko then tdKnockOut(p, d, ("%.2f s in"):format(t)) end
   if d.ko and not d.letGo then                        -- his body goes limp first, then the clip lets him go
     if d.boss and not d.beaten then
@@ -1206,7 +1228,10 @@ local function tdTick(p, dt)
       if inN then pcall(function() sys:LetGo(d.npc) end) end
     end
   end
-  if not inV then tdEnd(p, t >= TD(d.bx).tdKo and "done" or "V left it early"); return end
+  if d.bx == "karate" and d.free and not d.down and t < TD(d.bx).tdLen - 0.05 and (not inV or d.leftAt and S.clock - d.leftAt > 0.1) and sys:InPair(d.npc) then
+    BX.ka.goSolo(p, d, sys); return
+  end
+  if not inV then tdEnd(p, t >= math.min(TD(d.bx).tdKo, TD(d.bx).tdLen - 0.25) and "done" or "V left it early"); return end
   if t > TD(d.bx).tdLen + 0.6 then pcall(function() sys:LetGoV(p) end); tdEnd(p, "V's clip did not end by itself") end
 end
 
@@ -1233,6 +1258,257 @@ BX = { near = {}, hands = {},
   -- his head joint at the hit, seen from V (m ahead, to V's left), and where V's body goes (from the approved previews)
   female = { L = { head = { 0.744, -0.070 }, travel = { 0.001, -0.005, -0.013, -0.023, -0.035, -0.048, -0.061, -0.074, -0.086, -0.097, -0.106, -0.114, -0.118, -0.119, -0.118, -0.115, -0.111, -0.106, -0.101, -0.097, -0.093, -0.090, -0.088, -0.086, -0.084, -0.082, -0.080, -0.077, -0.075, -0.072, -0.069, -0.066, -0.063, -0.059, -0.056, -0.052, -0.048, -0.045, -0.041, -0.038, -0.035, -0.032, -0.029, -0.026, -0.023, -0.019, -0.015, -0.010, -0.005, 0.001, 0.008, 0.014, 0.021, 0.028, 0.035, 0.042, 0.050, 0.058, 0.066, 0.074, 0.079, 0.082, 0.082, 0.081, 0.080, 0.077, 0.075, 0.073, 0.071, 0.068, 0.064, 0.060, 0.056, 0.052, 0.048, 0.044, 0.040, 0.037, 0.034, 0.031, 0.028, 0.026, 0.024, 0.022, 0.020, 0.018, 0.016, 0.014, 0.013, 0.011, 0.010, 0.009, 0.007, 0.006, 0.005, 0.004, 0.003, 0.002, 0.001, 0.000, -0.001, -0.001, -0.002, -0.003, -0.003, -0.003, -0.004, -0.004, -0.004, -0.004, -0.004, -0.004, -0.004, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, -0.002, -0.004, -0.008, -0.012, -0.017, -0.021, -0.025, -0.029, -0.033, -0.035, -0.037, -0.037, -0.036, -0.035, -0.032, -0.029, -0.025, -0.021, -0.016, -0.011, -0.006, 0.001, 0.009, 0.017, 0.025, 0.033, 0.040, 0.046, 0.051, 0.054, 0.057, 0.059, 0.061, 0.061, 0.062, 0.062, 0.062, 0.061, 0.060, 0.059, 0.057, 0.054, 0.052, 0.049, 0.046, 0.043, 0.040, 0.038, 0.035, 0.032, 0.029, 0.027, 0.024, 0.021, 0.018, 0.014, 0.011, 0.008, 0.005, 0.002, 0.000, -0.001, -0.002, -0.003, -0.004, -0.004, -0.005, -0.005, -0.005, -0.004, -0.004, -0.003, -0.003, -0.002, -0.001, -0.001, 0.000, 0.000, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } }, R = { head = { 0.743, 0.131 }, travel = { 0.001, -0.005, -0.012, -0.021, -0.032, -0.043, -0.055, -0.067, -0.078, -0.090, -0.100, -0.109, -0.117, -0.122, -0.127, -0.130, -0.133, -0.135, -0.138, -0.141, -0.145, -0.150, -0.157, -0.164, -0.172, -0.180, -0.187, -0.192, -0.195, -0.196, -0.195, -0.191, -0.186, -0.180, -0.172, -0.164, -0.154, -0.145, -0.134, -0.123, -0.109, -0.094, -0.079, -0.063, -0.047, -0.033, -0.021, -0.010, -0.002, 0.004, 0.008, 0.012, 0.016, 0.019, 0.023, 0.028, 0.034, 0.040, 0.046, 0.051, 0.055, 0.057, 0.057, 0.056, 0.054, 0.052, 0.051, 0.049, 0.047, 0.045, 0.043, 0.040, 0.038, 0.035, 0.033, 0.030, 0.028, 0.025, 0.023, 0.021, 0.020, 0.018, 0.017, 0.015, 0.014, 0.013, 0.011, 0.010, 0.009, 0.008, 0.007, 0.006, 0.005, 0.004, 0.004, 0.003, 0.002, 0.001, 0.001, 0.000, 0.000, -0.001, -0.001, -0.002, -0.002, -0.002, -0.002, -0.003, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, 0.000, 0.001, 0.002, 0.003, 0.004, 0.006, 0.006, 0.007, 0.007, 0.006, 0.004, 0.000, -0.004, -0.010, -0.017, -0.024, -0.032, -0.039, -0.046, -0.053, -0.058, -0.064, -0.069, -0.074, -0.079, -0.083, -0.087, -0.091, -0.094, -0.097, -0.099, -0.100, -0.101, -0.102, -0.103, -0.103, -0.104, -0.104, -0.105, -0.106, -0.108, -0.109, -0.110, -0.110, -0.109, -0.108, -0.104, -0.099, -0.093, -0.086, -0.077, -0.069, -0.060, -0.052, -0.044, -0.035, -0.025, -0.016, -0.008, -0.001, 0.003, 0.005, 0.006, 0.006, 0.006, 0.006, 0.007, 0.007, 0.006, 0.006, 0.005, 0.005, 0.004, 0.003, 0.002, 0.002, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } } },
   male   = { L = { head = { 0.804, -0.070 }, travel = { 0.001, -0.005, -0.012, -0.022, -0.033, -0.045, -0.057, -0.069, -0.081, -0.091, -0.100, -0.107, -0.111, -0.112, -0.111, -0.108, -0.104, -0.100, -0.095, -0.091, -0.087, -0.085, -0.083, -0.081, -0.079, -0.077, -0.075, -0.073, -0.071, -0.068, -0.065, -0.062, -0.059, -0.056, -0.052, -0.049, -0.046, -0.042, -0.039, -0.036, -0.033, -0.030, -0.028, -0.025, -0.022, -0.018, -0.014, -0.010, -0.005, 0.001, 0.007, 0.013, 0.020, 0.026, 0.033, 0.039, 0.047, 0.055, 0.062, 0.069, 0.074, 0.077, 0.077, 0.076, 0.075, 0.072, 0.071, 0.069, 0.066, 0.063, 0.060, 0.056, 0.053, 0.049, 0.045, 0.041, 0.038, 0.034, 0.032, 0.029, 0.027, 0.024, 0.022, 0.020, 0.018, 0.016, 0.015, 0.013, 0.012, 0.010, 0.009, 0.008, 0.007, 0.006, 0.005, 0.004, 0.003, 0.002, 0.001, 0.000, -0.001, -0.001, -0.002, -0.003, -0.003, -0.003, -0.003, -0.004, -0.004, -0.004, -0.004, -0.004, -0.003, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, -0.001, -0.004, -0.008, -0.011, -0.016, -0.020, -0.024, -0.028, -0.031, -0.033, -0.035, -0.035, -0.034, -0.032, -0.030, -0.027, -0.023, -0.019, -0.015, -0.011, -0.005, 0.001, 0.008, 0.016, 0.023, 0.031, 0.037, 0.043, 0.048, 0.051, 0.054, 0.056, 0.057, 0.058, 0.058, 0.058, 0.058, 0.057, 0.056, 0.055, 0.053, 0.051, 0.048, 0.046, 0.043, 0.040, 0.038, 0.035, 0.033, 0.030, 0.028, 0.025, 0.022, 0.019, 0.017, 0.014, 0.010, 0.007, 0.004, 0.002, 0.000, -0.001, -0.002, -0.003, -0.003, -0.004, -0.004, -0.004, -0.004, -0.004, -0.004, -0.003, -0.002, -0.002, -0.001, -0.001, 0.000, 0.000, 0.000, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } }, R = { head = { 0.803, 0.131 }, travel = { 0.001, -0.004, -0.012, -0.020, -0.030, -0.041, -0.052, -0.063, -0.074, -0.084, -0.094, -0.103, -0.110, -0.115, -0.119, -0.122, -0.125, -0.127, -0.129, -0.132, -0.136, -0.141, -0.147, -0.155, -0.162, -0.169, -0.175, -0.180, -0.184, -0.185, -0.183, -0.180, -0.175, -0.169, -0.162, -0.154, -0.145, -0.136, -0.126, -0.115, -0.103, -0.089, -0.074, -0.059, -0.045, -0.031, -0.019, -0.010, -0.002, 0.003, 0.008, 0.011, 0.015, 0.018, 0.022, 0.026, 0.031, 0.037, 0.043, 0.048, 0.051, 0.053, 0.053, 0.052, 0.051, 0.049, 0.047, 0.046, 0.044, 0.042, 0.040, 0.038, 0.035, 0.033, 0.030, 0.028, 0.026, 0.024, 0.022, 0.020, 0.018, 0.017, 0.015, 0.014, 0.013, 0.012, 0.010, 0.009, 0.008, 0.007, 0.006, 0.006, 0.005, 0.004, 0.003, 0.003, 0.002, 0.001, 0.001, 0.000, -0.001, -0.001, -0.001, -0.002, -0.002, -0.002, -0.002, -0.003, -0.003, -0.003, -0.003, -0.003, -0.002, -0.002, -0.002, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000 }, side = { 0.000, 0.000, 0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.006, 0.006, 0.005, 0.003, 0.000, -0.004, -0.009, -0.016, -0.022, -0.030, -0.037, -0.043, -0.049, -0.055, -0.060, -0.065, -0.070, -0.074, -0.078, -0.082, -0.085, -0.088, -0.091, -0.093, -0.094, -0.095, -0.096, -0.096, -0.097, -0.097, -0.098, -0.099, -0.100, -0.101, -0.102, -0.103, -0.103, -0.103, -0.101, -0.098, -0.093, -0.087, -0.080, -0.073, -0.065, -0.056, -0.048, -0.041, -0.033, -0.024, -0.015, -0.008, -0.001, 0.003, 0.005, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.005, 0.004, 0.004, 0.003, 0.002, 0.002, 0.001, 0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, -0.001, -0.001, -0.001, -0.001, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000 } } } }
+
+-- ---------------------------------------------------------------- the Karate counter
+BX.ka = {}
+-- the floor under a point, nil = none near
+-- true = this blood is on him already
+BX.ka.stains = {}
+function BX.ka.stained(npc, name)
+  local ok, id = pcall(function() return tostring(npc:GetEntityID().hash) .. name end)
+  if not ok then return false end
+  local at = BX.ka.stains[id]
+  if at and S.clock >= at and S.clock - at < CFG.tdBloodStay then return true end
+  BX.ka.stains[id] = S.clock
+  return false
+end
+function BX.ka.ground(w)
+  local best
+  for _, g in ipairs({ "Static", "Terrain" }) do
+    pcall(function()
+      local hit, res = Game.GetSpatialQueriesSystem():SyncRaycastByCollisionGroup(Vector4.new(w.x, w.y, w.z + 0.8, 1), Vector4.new(w.x, w.y, w.z - 1.2, 1), g, false, false)
+      if hit and res and (not best or res.position.z > best) then best = res.position.z end
+    end)
+  end
+  return best
+end
+-- the most the floor differs from the slope of the clip on his way (V facing F, he lands 1.7 m ahead, 0.85 m to side s; slope: 6 = flat)
+function BX.ka.uneven(o, F, s, slope)
+  local dx, dy, m = math.cos(F), math.sin(F), 0
+  local ex, ey = dx * 1.7 + dy * 0.85 * s, dy * 1.7 - dx * 0.85 * s
+  for _, d in ipairs({ 0.5, 0.75, 1.0 }) do
+    local g = BX.ka.ground({ x = o.x + ex * d, y = o.y + ey * d, z = o.z })
+    m = math.max(m, g and math.abs(g - o.z - (slope - 6) * 0.04 * 1.7 * d) or 1)
+  end
+  return m
+end
+-- nil = it can play against him now, else why not (asked once, at the perfect block)
+function BX.ka.no(p, h)
+  if not (S.stance == 0 or S.karate) then return "off" end
+  local K, sys = CFG.tdKa, tdSystem()
+  if S.clock - h.t > CFG.hitAge then return "no fresh punch" end
+  if not sys then return "the script helper is missing" end
+  local side = h.hand == "LEFT" and "b" or "a"
+  local body = sys:Body(h.npc)
+  local set = (isMale(p) and "m" or "f") .. "_" .. tostring(body)
+  if not CFG.kaClips[set .. "_" .. side] then return "no clip for " .. set .. ", his " .. h.hand .. " hand" end
+  local st = sys:KarateState(); if st ~= "loaded" then return "the files are " .. tostring(st) end
+  local np, vp = h.npc:GetWorldPosition(), p:GetWorldPosition()
+  local dx, dy = np.x - vp.x, np.y - vp.y
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d < K.near or d > math.min(K.far, CFG.maxPull) then return ("he is %.2f m away"):format(d) end
+  local r = sys:Check(p, h.npc); if r ~= "" then return r end
+  local m = ctoCore(); if not (m and type(m.TakedownMove) == "function") then return "CTO has no TakedownMove (CTO changed?)" end
+  local s = side == "b" and 1 or -1
+  local at = K.root[body]
+  local F = math.atan2(dy, dx) - math.atan2(at[2] * s, at[1])       -- V's facing: he then stands where the clip has him
+  local best, bF, bg, bS, first
+  for _, g in ipairs({ 0, 5, -5, 10, -10, 15, -15, 20, -20 }) do
+    local f = F + math.rad(g)
+    r = sys:KarateRoom(p, math.cos(f), math.sin(f), s); first = first or r
+    if r == "" then
+      local sl = sys:Slope()
+      local score = BX.ka.uneven(vp, f, s, sl) + 0.003 * math.abs(g)
+      if not best or score < best then best, bF, bg, bS = score, f, g, sl end
+    end
+  end
+  if not bF then return first end
+  if bg ~= 0 then log(("  V turned %d degrees for flatter ground"):format(bg)) end
+  F = bF
+  h.ka = { tag = "mc_ka_" .. set .. "_" .. side .. bS, slope = bS, body = body, F = F, d = d, ux = dx / d, uy = dy / d }
+  return nil
+end
+-- at the perfect block: V turned to him, his punch held; the pair starts two frames later
+function BX.ka.finisherKO(on)
+  local ok, err = pcall(function()
+    local id = on and "BaseStatusEffect.Unconscious" or "BaseStatusEffect.HitReactionTBHCooldown"
+    assert(TweakDB:GetRecord(id), id .. " is missing")
+    TweakDB:SetFlat("Effectors.PlayerFistsFinisher.statusEffect", TweakDBID.new(id))
+    TweakDB:Update("Effectors.PlayerFistsFinisher")
+  end)
+  BX.ka.koOff = not on and S.clock or nil
+  if not ok then log("  the finisher's knock-out could not be switched " .. (on and "on" or "off") .. ": " .. tostring(err)) end
+end
+function BX.ka.start(p, h)
+  BX.ka.finisherKO(false)
+  local k = h.ka
+  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
+  local vp = p:GetWorldPosition()
+  local c = { karate = true, npc = h.npc, hand = h.hand, t0 = S.clock, prevProfile = meleeProfile(), prevRate = strikeRate(), prevCut = fullCut(), ux = k.ux, uy = k.uy, hp0 = healthPct(h.npc),
+              plan = { slope = k.slope, turn = 0, at = S.clock, body = k.body, bx = "karate", tag = k.tag } }
+  BX.ka.ask = { c = c, n = 0 }
+  hangHim(h.npc, 0.25)
+  local okL, errL = pcall(lockHim, h.npc, S.clock + CFG.tdKa.tdLen + 3)
+  if not okL then log("his attacks could not be locked: " .. tostring(errL)) end
+  local yaw = math.deg(k.F) - 90
+  pcall(function() ctoCore().MeleeTurned(yaw) end)
+  Game.GetTeleportationFacility():Teleport(p, vp, EulerAngles.new(0, 0, yaw))
+  log(("COUNTER karate: his %s hand at %.2f m (the clip starts at %.2f), health %.0f%% -> %s"):format(h.hand, k.d, math.sqrt(CFG.tdKa.root[k.body][1] ^ 2 + CFG.tdKa.root[k.body][2] ^ 2), c.hp0 or -1, k.tag))
+end
+function BX.ka.wait(p)
+  local a = BX.ka.ask
+  a.n = a.n + 1
+  if a.n < 3 then return end
+  BX.ka.ask = nil
+  local ok, r = false, "V is gone"
+  if p then ok, r = pcall(tdStart, p, a.c) end
+  if ok and r then return end
+  if not ok then log("karate start FAILED: " .. tostring(r)) end
+  if S.td then pcall(tdEnd, p, "error") return end
+  pcall(function() if a.c.npc:HasIndividualTimeDilation(cn(HANG)) then a.c.npc:UnsetIndividualTimeDilation(cn("None")) end end)
+  pcall(unlockHim, "karate did not start")
+  restoreCounter(a.c, "karate did not start")
+end
+-- the foot lands: what a counter takes from his health; a kick that finishes him drops him there
+function BX.ka.tick(p, d, t, sys)
+  if not d.kicked and t >= CFG.tdKa.kick then
+    d.kicked = true
+    local hp0, drop = healthPct(d.npc), math.min(S.drop or CFG.dropEst, CFG.tdKa.kickMax)
+    local r = sys:KarateHit(p, d.npc, drop)
+    d.down = r == "down"
+    BX.ka.free(p, d, sys)
+    log(("  %.3f s the kick lands: health %.0f%% - %.0f%% -> %s"):format(t, hp0 or -1, drop, r == "" and "he stays up" or r))
+  end
+  if d.free and not d.left then
+    local why = BX.ka.key
+    if not why then pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); if (VM.mx or 0) ^ 2 + (VM.my or 0) ^ 2 > 0.25 then why = "the stick" end end) end
+    if why then
+      d.left, d.leftAt = why, S.clock
+      pcall(function() sys:LetGoV(p) end)
+      log(("  V leaves the clip %.3f s in, %.3f s after the kick (%s)"):format(t, t - CFG.tdKa.kick, why))
+    end
+  end
+  if d.down and not d.letGo and sys:BossDown(d.npc) ~= "" then
+    if sys:IsRag(d.npc) then d.letGo = true; log(("  limp %.2f s in"):format(t)); pcall(function() sys:LetGo(d.npc) end) end
+  end
+end
+BX.ka.keys = { MeleeAttack = true, MeleeLightAttack = true, MeleeStrongAttack = true, QuickMelee = true, MeleeBlock = true, Dodge = true, DodgeDirection = true, Jump = true, Sprint = true, ToggleSprint = true, Crouch = true, ToggleCrouch = true }
+-- the kick has landed: V can be hit and can act again, and the game's counter state ends so that the next attack can start
+function BX.ka.free(p, d, sys)
+  d.free, BX.ka.key = true, nil
+  if S.clock - (S.stateAt or -9) < 0.1 then S.cut = S.clock end      -- only a counter state that is still running
+  local ok, err = pcall(function() sys:Unprotect(p, nil) end)
+  if not ok then log("  V could not be freed at the kick: " .. tostring(err)) end
+end
+-- V is out, he is still in his clip: V is wholly the game's, he is watched until his clip ends
+function BX.ka.goSolo(p, d, sys)
+  S.td = nil
+  tdRestore(d)
+  BX.ka.solo = d
+  pcall(function() ctoCore().TakedownMove(false, "Melee Counterattack") end)
+  log(("  V is free %.2f s in, he plays on"):format(S.clock - d.t1))
+end
+function BX.ka.soloEnd(why)
+  local d, sys = BX.ka.solo, tdSystem()
+  if not d then return end
+  BX.ka.solo = nil
+  pcall(function() sys:Unprotect(nil, d.npc) end)
+  pcall(BX.ka.done, d, sys)
+  local same = false
+  pcall(function() same = S.lock and S.lock.hash == d.npc:GetEntityID().hash end)
+  if same then pcall(unlockHim, "his clip is over") end
+  log(("KARATE over for him (%s) %.2f s after the pair began"):format(why, S.clock - d.t1))
+end
+function BX.ka.wake(n)
+  local w = n:GetWorldPosition(); local g = BX.ka.ground(w)
+  local z = (g and math.abs(g - w.z) < 0.6) and g or w.z
+  local m = NewObject("handle:AITeleportCommand")
+  m.position = Vector4.new(w.x, w.y, z, 1); m.rotation = n:GetWorldYaw(); m.doNavTest = false
+  return n:GetAIControllerComponent():SendCommand(m), w.z - z
+end
+-- his head above his feet, nil = unreadable
+function BX.ka.head(n)
+  local h
+  pcall(function() local _, x = n:FindComponentByName(cn("Item_Attachment_Slot")):GetSlotTransform(cn("Head")); h = x:GetWorldPosition():ToVector4().z - n:GetWorldPosition().z end)
+  return h
+end
+-- after the pair: on the ground and thinking again at once; still on the spot after CFG.tdKa.still s = his stagger ends; beaten = he goes down
+function BX.ka.back(dt)
+  local q = BX.ka.stag
+  local n = q.npc
+  q.t = q.t + dt
+  if n:IsDead() or not n:IsAttached() then BX.ka.stag = nil; return end
+  if not q.sent then
+    if tdSystem():InPair(n) and q.t < 0.5 then return end
+    if q.stag then   -- the game's own stagger always plays 2.7 s: faster = the 1.5 s asked for
+      local okS = applyEffect(n, CFG.stagger)
+      local okT = pcall(function() n:SetIndividualTimeDilation(cn("McKarateStagger"), CFG.tdKa.stagRate, CFG.tdKa.still, cn("None"), cn("None"), false, true) end)
+      log(("  %s%s, speed %.2f%s"):format(CFG.stagger, okS and " applied" or " FAILED", CFG.tdKa.stagRate, okT and "" or " FAILED"))
+      q.fast = true
+    end
+    local ok, dz = BX.ka.wake(n)
+    q.sent, q.t = true, 0
+    local w = n:GetWorldPosition(); q.x, q.y = w.x, w.y
+    log(("  his AI is woken (%s), he was %.2f m above the ground"):format(ok and "ok" or "REFUSED", dz))
+    return
+  end
+  if q.fast then   -- faster only while he staggers: normal speed again before he can move, or at once when he moves or is beaten
+    local w = n:GetWorldPosition()
+    if q.t >= CFG.tdKa.still - 0.05 or math.abs(w.x - q.x) + math.abs(w.y - q.y) > 0.05 or not ScriptedPuppet.IsActive(n) then
+      q.fast = nil
+      n:UnsetIndividualTimeDilation(cn("None"))
+      log(("  his speed is normal again, %.2f s after it"):format(q.t))
+    end
+  end
+  if not ScriptedPuppet.IsActive(n) then
+    q.ko = q.ko or q.t
+    if q.t - q.ko < 1.2 then return end
+    local h = BX.ka.head(n)
+    if h and h > 1.2 and not n:IsRagdolling() then
+      n:SetDisableRagdoll(false, true, true); n:QueueEvent(CreateForceRagdollEvent(cn("McKarateDown")))
+      log("  beaten but still standing: dropped")
+    end
+    BX.ka.stag = nil
+    return
+  end
+  if q.stag and not q.again and q.t > CFG.tdKa.still then   -- only his stagger; the stun is the player's own setting
+    q.again = true
+    local w = n:GetWorldPosition()
+    if math.abs(w.x - q.x) + math.abs(w.y - q.y) < 0.10 then
+      pcall(function() StatusEffectHelper.RemoveStatusEffect(n, TweakDBID.new(CFG.stagger)) end)
+      BX.ka.wake(n)
+      log(("  still on the spot %.2f s after it: woken again"):format(q.t))
+    end
+  end
+  if q.t > 15 then BX.ka.stag = nil end
+end
+function BX.ka.soloTick()
+  local d, sys = BX.ka.solo, tdSystem()
+  local dead = false
+  pcall(function() dead = d.npc:IsDead() end)
+  if dead then BX.ka.soloEnd("he died"); return end
+  if not sys:InPair(d.npc) then BX.ka.soloEnd("his clip ended"); return end
+  if S.clock - d.t1 >= CFG.tdKa.tdLen then BX.ka.soloEnd("his clip is over"); return end   -- the game keeps him in the pair after it
+  sys:HoldTick(d.npc)
+end
+-- the pair is over: he is the game's again, on his feet
+function BX.ka.done(d, sys)
+  if not d.letGo and sys:InPair(d.npc) then d.letGo = true; sys:LetGo(d.npc) end
+  if d.down or not d.kicked or d.npc:IsDead() then return end
+  local hp = healthPct(d.npc)
+  local what = "back in the fight"
+  if d.left and S.clock - d.t1 < CFG.tdKa.tdLen - 0.25 then what = "his clip was cut short" end
+  if hp and stuns(hp) then
+    for _, r in ipairs(CFG.stun) do
+      local has = false
+      pcall(function() has = TweakDB:GetRecord(r) ~= nil end)
+      if has then what = r .. (applyEffect(d.npc, r) and " applied" or " FAILED"); break end
+    end
+  end
+  BX.ka.stag = { npc = d.npc, t = 0, stag = what == "back in the fight" }
+  pcall(openGuard, d.npc)
+  log(("  let go on his feet, health %.0f%%: %s"):format(hp or -1, what))
+end
 
 -- the counters Boxing picks from. overhand: both V; his left punch gets the mirrored clip
 BX.moves = { hook = { profileId = BX.profileId, frames = BX.frames, clipHit = BX.clipHit, pass = BX.pass, home = BX.home },
@@ -1447,8 +1723,15 @@ end
 function BX.route(p)
   BX.used = S.block.at                               -- this press has had its perfect block: no duck on top of its counter
   local h, why = S.last, BX.want() and "the boxing counter cannot play" or "no style with animations is on"
-  log("stance: " .. STANCES[S.stance or 1].name .. (S.stance == 1 and (", Default " .. (S.dflt and "on" or "off") .. ", Boxing " .. (S.boxing and "on" or "off")) or ""))
-  local move = h and BX.pick(BX.enabled(h.hand, isMale(p)), BX.last) or nil
+  log("stance: " .. STANCES[S.stance or 1].name .. (S.stance == 1 and (", Default " .. (S.dflt and "on" or "off") .. ", Boxing " .. (S.boxing and "on" or "off") .. ", Karate " .. (S.karate and "on" or "off")) or ""))
+  local list = h and BX.enabled(h.hand, isMale(p)) or {}
+  if h and (S.stance == 0 or S.karate) then
+    local okK, no = pcall(BX.ka.no, p, h)
+    if not okK then no = "the check failed: " .. tostring(no) end
+    if no then log("karate: " .. no) else list[#list + 1] = "karate" end
+  end
+  local move = #list > 0 and BX.pick(list, BX.last) or nil
+  if move == "karate" then BX.last = move; BX.ka.start(p, h); return end
   if h and BX.want() and move ~= "cross" and BX.profile(move) and S.clock - h.t <= CFG.hitAge then
     local a, b = h.npc:GetWorldPosition(), p:GetWorldPosition()
     local d = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
@@ -1584,7 +1867,7 @@ end
 
 -- ---------------------------------------------------------------- hooks
 registerForEvent("onInit", function()
-  log("Melee Counterattack 1.8.0 loaded")
+  log("Melee Counterattack 1.10.0 loaded")
   tdWatchTime()
   local okT = tdSystem() ~= nil
   log("takedown helper " .. (okT and "ok" or "MISSING"))
@@ -1629,7 +1912,7 @@ registerForEvent("onInit", function()
       local ok, r = pcall(BX.confirm, p)
       if not ok then log("boxing confirm FAILED: " .. tostring(r)); BX.off("error") elseif r then return end
     end
-    if not p or S.cur or S.td then return end
+    if not p or S.cur or S.td or BX.ka.ask then return end
     pcall(function() log("takedown files: " .. tdLoad(p)) end)
     if not applySettings().enabled then log("counter: switched off in the settings: the game's own"); return end
     local un, wt = vUnarmed(p)
@@ -1648,7 +1931,7 @@ registerForEvent("onInit", function()
   end) end)
   if not okX then log("state exit hook FAILED: the move always runs to its end") end
   local okM = pcall(function() ObserveAfter("MeleeDeflectAttackEvents", "OnEnter", function(self)
-    local c = S.cur
+    local c = S.cur or BX.ka.ask and BX.ka.ask.c
     if not c or c.slowDone or not CFG.noSlowMo then return end
     c.slowDone = true
     local n = fieldOf(self, "slowMoSet", "boolean")
@@ -1660,11 +1943,12 @@ registerForEvent("onInit", function()
   -- 1.4.9: the hit itself. The state reads its attack's delay anew each frame: it is held back until her fist is there
   -- and let go on that frame, so the damage, the flash and his stagger cannot drift from the punch
   local okU = pcall(function() ObserveBefore("MeleeAttackGenericEvents", "OnUpdate", function(self, _, sc, si)
-    if S.cut and not S.cur and not S.td and S.clock - S.cut < 0.6 then    -- V was handed back: the state ends now
+    S.stateAt = S.clock
+    if S.cut and not S.cur and (not S.td or S.td.free) and S.clock - S.cut < 0.6 then    -- V was handed back: the state ends now
       pcall(function() local ad = sc:GetConditionScriptableParameter(cn("MeleeAttackData")); ad.idleTransitionTime = math.min(ad.idleTransitionTime, self:GetInStateTime()) end)
     end
     if S.cur then pcall(function() S.cur.live = si:GetActionValue(cn("MeleeBlock")) > 0 end) end
-    if S.td then                                     -- the cross is off: its damage never goes out
+    if S.td and not S.td.free or BX.ka.ask then      -- the cross is off: its damage never goes out
       local ok, err = pcall(function() local ad = sc:GetConditionScriptableParameter(cn("MeleeAttackData")); ad.attackEffectDelay = self:GetInStateTime() + 0.5 end)
       if not ok then once("tdheld", "the cross's damage could not be held back: " .. tostring(err)) end
       return
@@ -1691,7 +1975,9 @@ registerForEvent("onInit", function()
 
   -- Block's press and release
   local okB = pcall(function() ObserveAfter("PlayerPuppet", "OnAction", function(_, action)
-    if Game.NameToString(ListenerAction.GetName(action)) ~= "MeleeBlock" then return end
+    local key = Game.NameToString(ListenerAction.GetName(action))
+    if S.td and S.td.free and not BX.ka.key and BX.ka.keys[key] and (ListenerAction.GetValue(action) or 0) > 0.5 then BX.ka.key = key end
+    if key ~= "MeleeBlock" then return end
     local down = (ListenerAction.GetValue(action) or 0) > 0.5
     if down and not S.block.down then S.block.at = S.clock end
     S.block.down = down
@@ -1735,6 +2021,10 @@ registerForEvent("onUpdate", function(dt)
   end
   if S.cam then pcall(camTick) end
   if S.after then pcall(tdAfter) end
+  if BX.ka.ask then local ok, err = pcall(BX.ka.wait, player()); if not ok then BX.ka.ask = nil; log("karate FAILED: " .. tostring(err)) end end
+  if BX.ka.koOff and S.clock - BX.ka.koOff > 3.5 then BX.ka.finisherKO(true) end
+  if BX.ka.stag then local ok, err = pcall(BX.ka.back, dt); if not ok then BX.ka.stag = nil; log("karate wake FAILED: " .. tostring(err)) end end
+  if BX.ka.solo then local ok, err = pcall(BX.ka.soloTick); if not ok then log("karate solo FAILED: " .. tostring(err)); pcall(BX.ka.soloEnd, "error"); BX.ka.solo = nil end end
   if S.td then
     local p = player()
     if p then local ok, err = pcall(tdTick, p, dt); if not ok then log("takedown FAILED: " .. tostring(err)); pcall(function() tdSystem():LetGoV(p) end); pcall(tdEnd, p, "error") end else S.td = nil end
@@ -1809,6 +2099,8 @@ registerForEvent("onDraw", function()
 end)
 
 -- a save loaded / the game shut down mid-counter: CTO's pick goes back
-registerForEvent("onShutdown", function() if S.td then pcall(tdEnd, player(), "shutdown") end; pcall(camOff); if S.cur then finish("shutdown") end; pcall(closeGuard, "shutdown"); pcall(unlockHim, "shutdown") end)
+registerForEvent("onShutdown", function() pcall(BX.ka.soloEnd, "shutdown"); if S.td then pcall(tdEnd, player(), "shutdown") end; pcall(camOff); if S.cur then finish("shutdown") end; pcall(closeGuard, "shutdown"); pcall(unlockHim, "shutdown") end)
 
+-- live tuning: GetMod("MeleeCounterattack").cfg.tdKa / .bx; lost when the game closes
+CFG.bx = BX
 return { cfg = CFG }
