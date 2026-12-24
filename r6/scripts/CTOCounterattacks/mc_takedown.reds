@@ -34,6 +34,7 @@ public class McBloodEnd extends DelayCallback {
 public class McTakedownSystem extends ScriptableSystem {
   private let m_blood: array<ref<ResourceToken>>;
   private let m_ref: EffectRef;
+  private let m_karate: EffectRef;
   private let m_asked: Bool;
   private let m_male: Bool;
   private let m_boss: Bool;
@@ -49,8 +50,10 @@ public class McTakedownSystem extends ScriptableSystem {
     this.m_male = male;
     if male {
       ResourceRef.LoadPath(this.m_ref.set, r"melee_counter\\takedown\\mc_takedown_m.es");
+      ResourceRef.LoadPath(this.m_karate.set, r"melee_counter\\karate\\mc_karate_m.es");
     } else {
       ResourceRef.LoadPath(this.m_ref.set, r"melee_counter\\takedown\\mc_takedown_f.es");
+      ResourceRef.LoadPath(this.m_karate.set, r"melee_counter\\karate\\mc_karate_f.es");
     }
     if !this.m_asked {
       this.AskBlood(r"melee_counter\\takedown\\mc_blood_nose.effect");
@@ -356,8 +359,13 @@ public class McTakedownSystem extends ScriptableSystem {
   public func Start(player: ref<PlayerPuppet>, target: ref<GameObject>, tag: CName) -> String {
     let fx: ref<EffectInstance>;
     let r: EffectRef;
-    if !ResourceRef.IsLoaded(this.m_ref.set) { return "the effect entry is " + this.State(); }
-    r.set = this.m_ref.set;
+    if StrBeginsWith(NameToString(tag), "mc_ka_") {
+      if !ResourceRef.IsLoaded(this.m_karate.set) { return "the karate entry is " + this.KarateState(); }
+      r.set = this.m_karate.set;
+    } else {
+      if !ResourceRef.IsLoaded(this.m_ref.set) { return "the effect entry is " + this.State(); }
+      r.set = this.m_ref.set;
+    }
     r.tag = tag;
     fx = GameInstance.GetGameEffectSystem(player.GetGame()).CreateEffect(r, player);
     if !IsDefined(fx) { return "the game made no effect"; }
@@ -373,6 +381,86 @@ public class McTakedownSystem extends ScriptableSystem {
       return "the effect did not run: " + fx.GetLastError();
     }
     AnimationControllerComponent.PushEventToObjAndHeldItems(player, n"ForceReady");
+    return "";
+  }
+
+  public func KarateState() -> String {
+    if !this.m_asked { return "not asked"; }
+    if ResourceRef.IsLoaded(this.m_karate.set) { return "loaded"; }
+    if ResourceRef.IsFailed(this.m_karate.set) { return "failed"; }
+    return "loading";
+  }
+
+  // the Karate counter, V facing (dx, dy); he ends 1.7 m ahead and 0.85 m to V's right (side 1) or left (-1). "" = room there, and
+  // m_slope = the slope that fits best (0-12, 6 = flat, 0.04 m per metre apart), as for the takedowns
+  public func KarateRoom(player: ref<PlayerPuppet>, dx: Float, dy: Float, side: Float) -> String {
+    let o: Vector4 = player.GetWorldPosition();
+    let a: Vector4;
+    let b: Vector4;
+    let z: Float;
+    let best: Float;
+    let d: Float = 0.5;
+    let h: Float = 0.45;
+    let ex: Float = dx * 1.7 + dy * 0.85 * side;
+    let ey: Float = dy * 1.7 - dx * 0.85 * side;
+    let zs: array<Float>;
+    let k: Float;
+    let w: Float;
+    let off: Float;
+    let least: Float = 9999.0;
+    let i: Int32;
+    let j: Int32 = 0;
+    while d <= 1.05 {
+      a = new Vector4(o.X + ex * d, o.Y + ey * d, o.Z + 0.7, 1.0);
+      b = new Vector4(a.X, a.Y, o.Z - 0.7, 1.0);
+      best = -9999.0;
+      if this.Hit(a, b, n"Static", z) { best = z; }
+      if this.Hit(a, b, n"Terrain", z) && z > best { best = z; }
+      if best < -9998.0 { return "no floor where he goes"; }
+      ArrayPush(zs, best - o.Z);
+      d += 0.25;
+    }
+    while j <= 12 {
+      k = Cast<Float>(j - 6) * 0.04;
+      w = 0.0;
+      i = 0;
+      while i < ArraySize(zs) {
+        off = zs[i] - k * 1.7 * (0.5 + 0.25 * Cast<Float>(i));
+        w = MaxF(w, AbsF(off));
+        i += 1;
+      }
+      if w < least { least = w; this.m_slope = j; }
+      j += 1;
+    }
+    k = Cast<Float>(this.m_slope - 6) * 0.04;
+    if least > 0.20 { return "the ground is " + FloatToStringPrec(least, 2) + " m off the best slope"; }
+    while h < 1.40 {
+      a = new Vector4(o.X, o.Y, o.Z + h, 1.0);
+      b = new Vector4(o.X + ex * 1.2, o.Y + ey * 1.2, o.Z + h + k * 2.04, 1.0);
+      if this.Hit(a, b, n"Static", z) || this.Hit(a, b, n"Terrain", z) || this.Hit(a, b, n"Vehicle", z) { return "something is in the way"; }
+      b = new Vector4(o.X + dx * 1.6, o.Y + dy * 1.6, o.Z + h + k * 1.6, 1.0);
+      if this.Hit(a, b, n"Static", z) || this.Hit(a, b, n"Terrain", z) || this.Hit(a, b, n"Vehicle", z) { return "something is in the way"; }
+      h += 0.40;
+    }
+    return "";
+  }
+
+  // the kick lands: percent of his health goes. "" = he stays up, "down" = it finishes him (then BossDown each frame)
+  public func KarateHit(player: ref<PlayerPuppet>, target: ref<GameObject>, percent: Float) -> String {
+    let npc: ref<NPCPuppet> = target as NPCPuppet;
+    let pools: ref<StatPoolsSystem>;
+    let id: StatsObjectID;
+    if !IsDefined(npc) || !npc.IsAttached() { return "he is gone"; }
+    pools = GameInstance.GetStatPoolsSystem(npc.GetGame());
+    id = Cast<StatsObjectID>(npc.GetEntityID());
+    StatusEffectHelper.RemoveStatusEffect(npc, t"BaseStatusEffect.DefeatedFinisherWorkspot");
+    GameInstance.GetGodModeSystem(npc.GetGame()).RemoveGodMode(npc.GetEntityID(), gameGodModeType.Invulnerable, n"McTakedownHim");
+    if pools.GetStatPoolValue(id, gamedataStatPoolType.Health, true) <= percent {
+      this.HoldOff(npc);
+      pools.RequestSettingStatPoolValue(id, gamedataStatPoolType.Health, 0.0, player, false);
+      return "down";
+    }
+    pools.RequestChangingStatPoolValue(id, gamedataStatPoolType.Health, -percent, player, false, true);
     return "";
   }
 

@@ -54,7 +54,12 @@ Copy the `archive`, `bin`, `r6` and `red4ext` folders from the ZIP into your Cyb
 
 Every new version of the mod is logged here. Entries are grouped as **Added**, **Changed**, **Fixed** and **Removed**.
 
-### 1.9.0 (current)
+### 1.10.0 (current)
+- **Added:** Karate style, a counter for a timed block: V shoves the enemy back with both palms and lands a jumping high kick to the head. For female and male V.
+- **Added:** The kick works against both of the enemy's punches and all five NPC body sizes, on flat ground and slopes, with sound and blood.
+- **Added:** The enemy stays in the fight after the kick: staggered, or stunned at or below the health set in Mod Settings.
+
+### 1.9.0
 - **Added:** Boxing counter takedown (hold Block with the Boxing style): V works the enemy over with a jab, cross, body shot, uppercut and hook, then puts them down, with sound and blood. For female and male V.
 - **Added:** The boxing takedown works against all five NPC body sizes (average man, big, fat, massive and woman).
 - **Changed:** Any body without a boxing takedown clip falls back to the double leg takedown, which is unchanged.
