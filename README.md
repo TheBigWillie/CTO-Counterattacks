@@ -1,6 +1,6 @@
 # CTO Melee Counterattack
 
-Melee counterattack mod for Cyberpunk 2077 (v1.9.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook or overhand counter; hold Block -> counter takedown. Third person.
+Melee counterattack mod for Cyberpunk 2077 (v1.10.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook, overhand or Karate high kick counter; hold Block -> counter takedown. Third person.
 
 This module comes with a mod menu that offers users to calibrate their counter defense
 experience ranging from perfect block distance to preference on enemy health
@@ -30,12 +30,13 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 
 ## Download
 
-**Latest (1.9.0):** [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip)
+**Latest (1.10.0):** [Melee-Counterattack-1.10.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.0/Melee-Counterattack-1.10.0.zip)
 
 **All releases:** [Releases page](https://github.com/TheBigWillie/CTO-Counterattacks/releases)
 
 | Version | Download |
 |---|---|
+| 1.10.0 | [Melee-Counterattack-1.10.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.0/Melee-Counterattack-1.10.0.zip) |
 | 1.9.0 | [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip) |
 | 1.8.0 | [Melee-Counterattack-1.8.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.8.0/Melee-Counterattack-1.8.0.zip) |
 | 1.7.0 | [Melee-Counterattack-1.7.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.7.0/Melee-Counterattack-1.7.0.zip) |
