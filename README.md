@@ -1,6 +1,6 @@
 # CTO Melee Counterattack
 
-Melee counterattack mod for Cyberpunk 2077 (v1.10.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook, overhand or Karate high kick counter; hold Block -> counter takedown. Third person.
+Melee counterattack mod for Cyberpunk 2077 (v1.10.1). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook, overhand or Karate high kick counter; hold Block -> counter takedown. Third person.
 
 This module comes with a mod menu that offers users to calibrate their counter defense
 experience ranging from perfect block distance to preference on enemy health
@@ -30,12 +30,13 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 
 ## Download
 
-**Latest (1.10.0):** [Melee-Counterattack-1.10.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.0/Melee-Counterattack-1.10.0.zip)
+**Latest (1.10.1):** [Melee-Counterattack-1.10.1.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.1/Melee-Counterattack-1.10.1.zip)
 
 **All releases:** [Releases page](https://github.com/TheBigWillie/CTO-Counterattacks/releases)
 
 | Version | Download |
 |---|---|
+| 1.10.1 | [Melee-Counterattack-1.10.1.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.1/Melee-Counterattack-1.10.1.zip) |
 | 1.10.0 | [Melee-Counterattack-1.10.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.0/Melee-Counterattack-1.10.0.zip) |
 | 1.9.0 | [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip) |
 | 1.8.0 | [Melee-Counterattack-1.8.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.8.0/Melee-Counterattack-1.8.0.zip) |
@@ -55,7 +56,12 @@ Copy the `archive`, `bin`, `r6` and `red4ext` folders from the ZIP into your Cyb
 
 Every new version of the mod is logged here. Entries are grouped as **Added**, **Changed**, **Fixed** and **Removed**.
 
-### 1.10.0 (current)
+### 1.10.1 (current)
+- **Fixed:** With CTPO Redux 1.4, boxing and Default counters no longer look stiff: Redux's own weight, footwork and arm limits are held off while a counter plays, then put back.
+- **Fixed:** Boxing and Default counters now play even when CTO's "Mix styles per move" is set to its own fists. Your menu choice is kept.
+- **Fixed:** CTPO Redux could cut a counter short, or treat it as a thrown knife.
+
+### 1.10.0
 - **Added:** Karate style, a counter for a timed block: V shoves the enemy back with both palms and lands a jumping high kick to the head. For female and male V.
 - **Added:** The kick works against both of the enemy's punches and all five NPC body sizes, on flat ground and slopes, with sound and blood.
 - **Added:** The enemy stays in the fight after the kick: staggered, or stunned at or below the health set in Mod Settings.

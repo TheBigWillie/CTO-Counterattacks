@@ -32,6 +32,9 @@ local CFG = {
   -- cuts a full-length strike that moves over 1 m/s: the module sets melee_full_cut 0 (never) for the move
   -- (1.5.3: the pack's own line did not take: it read 1 in all 6 tests, and CTO cut the first counter 0.56 s in)
   rate        = 3.0,               -- CTO's katana_rate while the counter plays (its highest)
+  -- CTPO Redux 1.4's layers over fist strikes, off during a counter (male_own_legs stays: it sets his standing height)
+  ctoLayers   = { "fists_drive", "strike_feet", "strike_arms", "katana_elbows", "strike_elbow", "male_elbow_hinge", "arm_hinge",
+                  "arms_off_body", "male_arm_clear" },
   markA       = { 23, 23 },        -- version A: the pack's marker frame, the CTO frame it lands on (the pack's report)
   markB       = { 26, 26 },        -- version B
   clipHit     = 82,                -- the clip frame V's fist lands on
@@ -431,6 +434,8 @@ local function attackHand(npc, hitPos)
   return "RIGHT", ("tie (hit L %.2f R %.2f, forward L %.2f R %.2f): version A"):format(dl, dr, fl, fr)
 end
 
+-- CTPO Redux 1.4: VM.throwAt alone now also reads as "a knife is in the air" for 4 s, whatever V holds. VM.throwRelAt with it
+-- ("it is back") keeps CTO's attack hold-off and nothing else
 -- ---------------------------------------------------------------- CTO profile
 local function findProfile()
   if S.profIdx then return S.profIdx end
@@ -447,7 +452,43 @@ local function meleeProfile()
   local ok, v = pcall(function() return Game.VMotionProfile(1, -2) end)
   return (ok and type(v) == "number") and v or -1
 end
-local function setMeleeProfile(idx)
+local function setMeleeProfile(idx, ours)
+  -- CTO's "Mix styles per move" menu beats the pack pick: with Fists on "CTPO's own" CTO's punch played over ours. While our set is
+  -- picked the Fists move follows the pick (-2); after it the player's menu choice is sent back. The saved choice is never written
+  local okM, e = pcall(function()
+    local X = GetMod("CompleteThirdPersonOverhaul_Motion").MIX
+    if not X or not (ours or S.fists) then return end
+    for i, r in ipairs(X.MOVES) do
+      if r.key == "unarmed" then
+        local want = X.moveValue("unarmed")
+        if ours and want ~= -2 then
+          S.fists = true
+          log(("  CTO's style mix had Fists on another set (%d): ours for this move (%s)"):format(want, tostring(Game.VMotionMixMove(i - 1, -2))))
+        elseif not ours and S.fists then
+          S.fists = nil
+          Game.VMotionMixMove(i - 1, want)
+        end
+        return
+      end
+    end
+  end)
+  -- CTPO Redux 1.4 lays its own weight, footwork and arm limits over every fist strike: ours are finished poses and looked robotic.
+  -- Off while our set is picked, the player's own values back after it. A CTO without them answers no value: left alone
+  local okL, eL = pcall(function()
+    if ours and not S.layers then
+      S.layers = {}
+      for _, k in ipairs(CFG.ctoLayers) do
+        local v = Game.VMotionTune(k, 0, 0)
+        if type(v) == "number" and v > 0 then S.layers[k] = v; Game.VMotionTune(k, 0, 1) end
+      end
+    elseif not ours and S.layers then
+      local was = S.layers
+      S.layers = nil
+      for k, v in pairs(was) do Game.VMotionTune(k, v, 1) end
+    end
+  end)
+  if not okL then once("layers", "CTO's strike layers could not be switched: the counter may look stiff: " .. tostring(eL)) end
+  if not okM then once("mix", "CTO's style mix could not be set: its own punch may play over ours: " .. tostring(e)) end
   local ok, r = pcall(function() return Game.VMotionProfile(1, idx) end)
   return ok, r
 end
@@ -787,7 +828,7 @@ local function startCounter(p)
   if not idx then return end
 
   -- CTO: no attack clip, no pull of V for this counter (its knife-throw guard: attack events ignored for 0.3 s)
-  local held = pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
+  local held = pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock; VM.throwRelAt = VM.clock end)
   if not held then once("nohold", "CTO's attack hold-off could not be set (CTO changed?): CTO may also react to the counter") end
 
   -- his reaction strength, set now so the game's own hit reaction at the fist is the stagger or the knockdown
@@ -799,7 +840,7 @@ local function startCounter(p)
   local prevCut = fullCut()
   local prevRate = strikeRate()   -- before the pack is picked: its own values go on top of the player's
   local prev = meleeProfile()
-  local okP, rP = setMeleeProfile(idx)
+  local okP, rP = setMeleeProfile(idx, true)
   local code = h.hand == "LEFT" and CFG.codeB or CFG.codeA
   local rate = strikeRate(CFG.rate) or CFG.rate
   local cut = fullCut(0)
@@ -1342,7 +1383,7 @@ end
 function BX.ka.start(p, h)
   BX.ka.finisherKO(false)
   local k = h.ka
-  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
+  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock; VM.throwRelAt = VM.clock end)
   local vp = p:GetWorldPosition()
   local c = { karate = true, npc = h.npc, hand = h.hand, t0 = S.clock, prevProfile = meleeProfile(), prevRate = strikeRate(), prevCut = fullCut(), ux = k.ux, uy = k.uy, hp0 = healthPct(h.npc),
               plan = { slope = k.slope, turn = 0, at = S.clock, body = k.body, bx = "karate", tag = k.tag } }
@@ -1643,9 +1684,9 @@ function BX.start(p, npc, hand, d, early, move)
   local M = BX.moves[move]
   local idx = BX.profile(move)
   if not idx then return false end
-  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
+  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock; VM.throwRelAt = VM.clock end)
   local prevCut, prevRate, prev = fullCut(), strikeRate(), meleeProfile()
-  local okP = setMeleeProfile(idx)
+  local okP = setMeleeProfile(idx, true)
   local rate, cut = strikeRate(3.0) or 3.0, fullCut(0)
   local code = hand == "LEFT" and CFG.codeB or CFG.codeA
   local okK, fr = pcall(function() return Game.VMotionKatana(code) end)
@@ -1679,7 +1720,7 @@ function BX.confirm(p)
     end
   end
   c.conf, BX.last = true, c.move
-  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
+  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock; VM.throwRelAt = VM.clock end)
   c.hp0 = healthPct(c.npc)
   c.hpPred = c.hp0 and (c.hp0 - (S.drop or CFG.dropEst)) or nil
   c.sev = (c.hpPred and stuns(c.hpPred)) and CFG.sevStun or CFG.sevStagger
@@ -1702,7 +1743,7 @@ end
 
 -- V is ducking, no perfect block yet
 function BX.wait(p, c, t)
-  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock end)
+  pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); VM.throwAt = VM.clock; VM.throwRelAt = VM.clock end)
   if not ctoThirdPerson() then BX.off("left third person"); return end
   if S.last and S.last.t > c.t0 and S.clock - S.last.t > BX.noBlock then BX.off(("his hit landed without a perfect block, %.2f s in"):format(t)); return end
   if t > BX.noHit then BX.off("no hit came"); return end
@@ -1804,6 +1845,12 @@ local function tick(p, dt)
   local c = S.cur
   if not c then return end
   local t = S.clock - c.t0
+  -- CTPO Redux 1.4 reads its tune file again after a pack pick (the cut is back on 0.1 to 1 s into the move): held at 0
+  if c.prevCut and fullCut() ~= 0 then
+    fullCut(0)
+    if not c.cutSaid then c.cutSaid = true; log(("  CTO put its cut of long strikes back on %.2f s in: held off"):format(t)) end
+  end
+  for k in pairs(S.layers or {}) do if Game.VMotionTune(k, 0, 0) ~= 0 then Game.VMotionTune(k, 0, 1) end end
   if c.box and not c.conf then BX.wait(p, c, t); return end
   if not ctoThirdPerson() then finish("left third person"); return end
   c.yaw = nil
@@ -1867,7 +1914,7 @@ end
 
 -- ---------------------------------------------------------------- hooks
 registerForEvent("onInit", function()
-  log("Melee Counterattack 1.10.0 loaded")
+  log("Melee Counterattack 1.10.1 loaded")
   tdWatchTime()
   local okT = tdSystem() ~= nil
   log("takedown helper " .. (okT and "ok" or "MISSING"))
