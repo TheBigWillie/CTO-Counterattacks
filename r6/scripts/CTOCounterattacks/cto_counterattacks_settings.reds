@@ -11,7 +11,7 @@ enum CtoCounterStance {
 }
 
 public class CtoCounterSettings {
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Counterattacks")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.displayName", "Counterattacks")
@@ -19,7 +19,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "1")
   public let enabled: Bool = true;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Stance")
@@ -29,7 +29,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "2")
   public let stance: CtoCounterStance = CtoCounterStance.Select;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Counterattacks")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.displayName", "Counter distance (m)")
@@ -40,7 +40,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "3")
   public let distance: Float = 2.5;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Enemy")
   @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Stun enemy at or below this health (%)")
@@ -51,7 +51,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "4")
   public let stunHealth: Int32 = 50;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Enemy")
   @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Enemy can't block after counter (s)")
@@ -62,7 +62,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "5")
   public let noBlockTime: Float = 3.0;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Counter takedown")
   @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "Takedown enemy at or below this health (%)")
@@ -73,7 +73,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "6")
   public let takedownHealth: Int32 = 100;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Troubleshooting")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Write log")
@@ -81,7 +81,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "7")
   public let writeLog: Bool = true;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Default")
@@ -89,7 +89,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "20")
   public let defaultStyle: Bool = true;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Boxing")
@@ -97,7 +97,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "21")
   public let boxing: Bool = false;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Muay Thai")
@@ -105,7 +105,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "22")
   public let muayThai: Bool = false;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Kickboxing")
@@ -113,7 +113,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "23")
   public let kickboxing: Bool = false;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "MMA")
@@ -121,7 +121,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "24")
   public let mma: Bool = false;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Wrestling")
@@ -129,7 +129,7 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "25")
   public let wrestling: Bool = false;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Karate")
@@ -137,11 +137,11 @@ public class CtoCounterSettings {
   @runtimeProperty("ModSettings.order", "26")
   public let karate: Bool = false;
 
-  @runtimeProperty("ModSettings.mod", "CTO Counterattacks")
+  @runtimeProperty("ModSettings.mod", "CTPO Counter Melee")
   @runtimeProperty("ModSettings.category", "Stance")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Judo")
-  @runtimeProperty("ModSettings.description", "Used when Stance is Select. This style has no animations yet.")
+  @runtimeProperty("ModSettings.description", "Used when Stance is Select. Hold Block: V throws the enemy over the hip and breaks his arm with an armbar.")
   @runtimeProperty("ModSettings.order", "27")
   public let judo: Bool = false;
 }
@@ -171,10 +171,10 @@ public func CtoCounterBusy() -> Bool { return false; }
 // one row (its variable's name) set to v, or to its default; true = found
 @if(ModuleExists("ModSettingsModule"))
 public func CtoCounterWrite(name: CName, v: Float, toDefault: Bool) -> Bool {
-  let cats: array<CName> = ModSettings.GetCategories(n"CTO Counterattacks");
+  let cats: array<CName> = ModSettings.GetCategories(n"CTPO Counter Melee");
   let c: Int32 = 0;
   while c < ArraySize(cats) {
-    let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTO Counterattacks", cats[c]);
+    let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTPO Counter Melee", cats[c]);
     let i: Int32 = 0;
     while i < ArraySize(vars) {
       if Equals(vars[i].GetName(), name) {
@@ -311,7 +311,7 @@ public class CtoCounterSystem extends ScriptableSystem {
 // and does not call on while its page is open
 @if(ModuleExists("ModSettingsModule"))
 public func CtoCounterStyleRow(path: CName, name: CName) -> Bool {
-  let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTO Counterattacks", n"Stance");
+  let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTPO Counter Melee", n"Stance");
   for v in vars {
     if NotEquals(v.GetName(), n"stance") && Equals(v.GetName(), name) && Equals(v.GetGroupPath(), path) { return true; }
   }
@@ -320,7 +320,7 @@ public func CtoCounterStyleRow(path: CName, name: CName) -> Bool {
 
 @if(ModuleExists("ModSettingsModule"))
 public func CtoCounterStanceRow(path: CName, name: CName) -> Bool {
-  let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTO Counterattacks", n"Stance");
+  let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTPO Counter Melee", n"Stance");
   for v in vars {
     if Equals(name, n"stance") && Equals(v.GetName(), name) && Equals(v.GetGroupPath(), path) { return true; }
   }
@@ -329,7 +329,7 @@ public func CtoCounterStanceRow(path: CName, name: CName) -> Bool {
 
 @if(ModuleExists("ModSettingsModule"))
 public func CtoCounterStylesSync() -> Bool {
-  let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTO Counterattacks", n"Stance");
+  let vars: array<ref<ConfigVar>> = ModSettings.GetVars(n"CTPO Counter Melee", n"Stance");
   let all: Bool = false;
   for v in vars {
     let e = v as ModConfigVarEnum;
