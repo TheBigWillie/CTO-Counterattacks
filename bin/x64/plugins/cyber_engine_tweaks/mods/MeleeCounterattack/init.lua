@@ -219,6 +219,34 @@ CFG.tdKa = {
   tdCries = { { 0.778 } },
 }
 
+-- the Judo takedown (hold Block, Judo on): O Goshi, V falls with him, armbar, his elbow breaks. Both V, all bodies. A pair, started as the other
+-- takedowns are; nobody gets out before the break. After it V is free: left alone V gets up by the clip, any input gets V up at once and he
+-- plays on alone to his knock-out. Clips: mc_ju_<V>_<his body>_<b his left punch, a his right>, and the slope 0-12 at the end, 6 = flat
+CFG.juClips = {}
+for _, v in ipairs({ "m", "f" }) do for _, b in ipairs({ "ma", "wa", "mb", "mf", "mm" }) do CFG.juClips[v .. "_" .. b] = true end end
+CFG.tdJu = {
+  tdLen = 453 / 90, tdDown = 1.13, tdKo = 4.95,
+  tdKill = 305 / 90,               -- the elbow: the killcam's impact
+  free = 4.35,                     -- V is up on the knees: from here the player has V back
+  up = 0.5,                        -- s of the quick get-up; V cannot be hurt until it is over
+  root = { 1.238, 0.137 },         -- where he stands at the start, seen from V: m ahead, m to V's left (his left punch)
+  tdCamLow = 0.45, tdCamUp = 2.70,
+  tdBeats = { { 0.580, 1.0, 0.7 }, { 1.120, 5.0, 3.0 }, { 305 / 90, 2.8, 1.7 } },
+  tdMarks = { { 0.580, "the lift" }, { 1.130, "he hits the floor, V drops in" }, { 1.570, "V's leg goes over his head" }, { 1.800, "V sits" }, { 2.110, "he bridges" }, { 2.530, "his arm is straight" }, { 2.650, "he fights for the arm" }, { 3.140, "the hip drive" }, { 305 / 90, "his elbow breaks" }, { 4.360, "V kneels" } },
+  tdBlood = {}, tdCries = {},
+  -- s into the pair, who, what. face: the game's own faces {category, idle}: 1/1 exertion, 1/2 pain. his voice: effort or pain, short or long,
+  -- one of the game's voice sets per enemy. V's voice and the bone: the game's own sound events
+  acts = {
+    { 0.20, "face", 1, 1 }, { 0.58, "voice", "effort_short" }, { 0.58, "V", "ono_v_effort_short" },
+    { 1.13, "face", 1, 2 }, { 1.13, "sound", "ph_bodyfall_g_avg_torso" }, { 1.13, "sound", "w_melee_fist_hit_bass" }, { 1.13, "voice", "pain_short" }, { 1.73, "V", "ph_bodyfall_g_avg_knees" },
+    { 1.80, "face", 1, 1 }, { 2.11, "face", 1, 2 }, { 2.11, "voice", "effort_long" }, { 2.53, "face", 1, 1 },
+    { 2.95, "face", 1, 2 }, { 2.95, "voice", "effort_long" }, { 3.14, "V", "ono_v_effort_long" },
+    { 305 / 90, "face", 1, 2 }, { 305 / 90, "sound", "w_melee_npc_gore_bones_break" }, { 305 / 90 + 0.03, "voice", "pain_long" },
+    { 4.10, "voice", "pain_short" }, { 4.40, "V", "ono_v_breath_heavy" },
+  },
+  outFace = { 1, 4 },              -- knocked out: the unconscious face
+}
+
 -- where the clip itself goes (m along the line to him / to her left), a frame each: female V's, then male V's
 CFG.female.travel = { 0.000, 0.001, 0.002, 0.006, 0.015, 0.037, 0.079, 0.132, 0.148, 0.147, 0.137, 0.127, 0.121, 0.120, 0.122, 0.125,
                   0.128, 0.131, 0.133, 0.135, 0.137, 0.139, 0.141, 0.143, 0.145, 0.147, 0.149, 0.151, 0.153, 0.155, 0.157, 0.160,
@@ -322,7 +350,7 @@ local function xfPos(xf)
   if not v then pcall(function() v = WorldTransform.GetWorldPosition(xf):ToVector4() end) end
   return v
 end
--- ---------------------------------------------------------------- settings (1.5.0): the page "CTO Counterattacks"
+-- ---------------------------------------------------------------- settings (1.5.0): the page "CTPO Counter Melee"
 -- Mod Settings keeps the values (r6/scripts/CTOCounterattacks); read at the start of each counter, never during one.
 -- Anything unreadable falls back to the default, and the defaults are 1.0.1's values
 -- the rows in the page's order (row number = the script's SetRow number); name / tip = the page's own words
@@ -356,7 +384,7 @@ local ROWS = {
   { key = "karate", get = "Karate", kind = "bool", def = false, style = true, name = "Karate",
     tip = "Used when Stance is Select. V shoves the enemy back with both palms and lands a jumping high kick." },
   { key = "judo", get = "Judo", kind = "bool", def = false, style = true, name = "Judo",
-    tip = "Used when Stance is Select. This style has no animations yet." },
+    tip = "Used when Stance is Select. Hold Block: V throws the enemy over the hip and breaks his arm with an armbar." },
 }
 
 -- the stances: each is a whole group of animations, with whatever of CFG belongs to them (the CTO profile with the
@@ -394,7 +422,7 @@ end
 -- the settings into CFG, at the start of a counter
 local function applySettings()
   local v = readSettings()
-  S.boxing, S.dflt, S.karate = v.boxing, v.defaultStyle, v.karate
+  S.boxing, S.dflt, S.karate, S.judo = v.boxing, v.defaultStyle, v.karate, v.judo
   if v.stance ~= (S.stance or -1) then
     for k, x in pairs(BASE) do CFG[k] = x end
     for k, x in pairs(STANCES[v.stance].set) do CFG[k] = x end
@@ -967,7 +995,7 @@ end
 local function tdLoad(p)                             -- only the clips of the player's own V
   local sys = tdSystem(); sys:Load(isMale(p)); return sys:State()
 end
-local function TD(bx) if bx == "karate" then return CFG.tdKa end return bx and CFG.tdBox or CFG end        -- the takedown's own numbers: the boxing one's or the double leg's
+local function TD(bx) if bx == "karate" then return CFG.tdKa end if bx == "judo" then return CFG.tdJu end return bx and CFG.tdBox or CFG end        -- the takedown's own numbers: the boxing one's or the double leg's
 local function tdBoxHas(p, c, sys)                       -- does the boxing takedown have clips for this V and this enemy body
   local ok, b = pcall(function() return sys:Body(c.npc) end)
   return ok and CFG.tdBoxClips[(isMale(p) and "m" or "f") .. "_" .. tostring(b)] == true
@@ -975,14 +1003,14 @@ end
 local function ctoCore() local m = nil; pcall(function() m = GetMod("CompleteThirdPersonOverhaul") end); return m end
 
 -- why this counter cannot become a takedown (nil = it can). The floor is looked at when it is due: V moves until then
-local function tdGate(p, c)
+local function tdGate(p, c, judo)
   if not CFG.tdOn then return "switched off" end
   if CFG.tdHealth <= 0 then return "takedowns are off in the settings (0%)" end
   if c.hp0 and c.hp0 > CFG.tdHealth then return ("his health %.0f%% is above the setting, %.0f%%"):format(c.hp0, CFG.tdHealth) end
   local sys = tdSystem()
   if not sys then return "the script helper is missing" end
-  c.bx = c.box and tdBoxHas(p, c, sys) or false          -- a boxing counter takes the boxing takedown where it has clips
-  if c.box and not c.bx and not BX.crossOk() then return "the double leg belongs to Default, which is off" end
+  if not judo then c.bx = c.box and tdBoxHas(p, c, sys) or false end          -- a boxing counter takes the boxing takedown where it has clips
+  if not judo and not c.bx and not BX.crossOk() then return "the double leg belongs to Default, which is off" end
   local ok, r = pcall(function() return sys:Check(p, c.npc) end)
   if not ok then return "the check failed: " .. tostring(r) end
   if r ~= "" then return r end
@@ -1081,7 +1109,22 @@ local function camTick()                             -- CTO's shot swings out af
 end
 
 -- is there room, on which slope, and does V have to turn a little for it. Asked once, when the hold is clear
-local function tdPlan(p, c)
+local function tdPlan(p, c, own)
+  if not own and BX.ju.on(isMale(p)) then                 -- Judo is on: its throw, in turns with the takedown of the counter that is playing
+    local other = BX.crossOk() or c.box == true
+    local first = other and BX.pick({ "own", "judo" }, BX.ju.last) or "judo"
+    for _, n in ipairs(first == "judo" and { "judo", "own" } or { "own", "judo" }) do
+      local ok = false
+      if n == "judo" then
+        local done, why = pcall(BX.ju.plan, p, c, tdGate)
+        ok = done and why == nil
+        if not done then why = "the check failed: " .. tostring(why) end
+        if why then log(("judo takedown not possible (%s)"):format(why)) end
+      elseif other then ok = tdPlan(p, c, true) end
+      if ok then BX.ju.last = n; return true end
+    end
+    return false
+  end
   local why = tdGate(p, c)
   local sys = tdSystem()
   if not why then
@@ -1100,6 +1143,7 @@ end
 
 local function tdStart(p, c)
   if BX.ka.solo then BX.ka.soloEnd("a new pair") end
+  if BX.ju.solo then BX.ju.soloEnd("a new pair") end
   local sys, m = tdSystem(), ctoCore()
   local t = S.clock - c.t0
   local look = "?"; pcall(function() look = sys:Look(p, c.npc) end)
@@ -1107,6 +1151,7 @@ local function tdStart(p, c)
   holdHim(c, false)
   pcall(function() if c.npc:HasIndividualTimeDilation(cn(HANG)) then c.npc:UnsetIndividualTimeDilation(cn("None")) end end)
   pcall(function() m.TakedownMove(true) end)
+  if c.plan.bx == "judo" then BX.ka.finisherKO(false) end          -- the finisher's own knock-out comes about 2.35 s in, before the break
   local ok, r = pcall(function() return sys:Start(p, c.npc, cn(c.plan.tag)) end)
   if not ok or r ~= "" then
     pcall(function() sys:Unprotect(p, c.npc) end)
@@ -1134,6 +1179,7 @@ local function tdKnockOut(p, d, why)
   local ok, r = pcall(function() return tdSystem():KnockOut(p, d.npc) end)
   d.boss = ok and r == "boss"
   if d.boss then log(("  his health is gone (%s): the game beats him its own way"):format(why)); return end
+  if d.bx == "judo" then local f = CFG.tdJu.outFace; pcall(function() tdSystem():Face(d.npc, f[1], f[2]) end) end
   log(("  knocked out (%s): %s"):format(why, ok and (r == "" and "ok" or r) or ("FAILED: " .. tostring(r))))
 end
 
@@ -1147,6 +1193,7 @@ local function tdEnd(p, why)
   if d.ko and not d.letGo then d.letGo = true; pcall(function() if sys:InPair(d.npc) then sys:LetGo(d.npc) end end) end
   pcall(function() sys:Unprotect(p, d.npc) end)
   if d.bx == "karate" then pcall(BX.ka.done, d, sys) end
+  if d.bx == "judo" and p then pcall(function() sys:JudoGuard(p, 0) end) end
   pcall(function() ctoCore().TakedownMove(false, "Melee Counterattack") end)
   pcall(unlockHim, "the takedown is over")
   if d.t1 then log(d.early and ("  he was limp for %d frames of his clip"):format(d.early) or "  his clip played to the knock-out: never limp") end
@@ -1249,6 +1296,7 @@ local function tdTick(p, dt)
     log(("  %.3f s %s | %s | in the pair: V %s, he %s"):format(t, mk[2], tostring(sys:Look(p, d.npc)), tostring(inV), tostring(inN)))
   end
   if d.bx == "karate" then BX.ka.tick(p, d, t, sys) end
+  if d.bx == "judo" then BX.ju.tick(p, d, t, sys) end
   if not d.ko and not d.down then
     local h = sys:HoldTick(d.npc)
     if h ~= "" and h ~= d.held then log(h == "limp" and ("  HE WENT LIMP BY HIMSELF %.2f s in: put back into the clip"):format(t) or ("  something switched his ragdoll on %.2f s in: off again"):format(t)) end
@@ -1257,21 +1305,11 @@ local function tdTick(p, dt)
   end
   if dead and not d.down then pcall(function() sys:LetGoV(p) end); tdEnd(p, "he died"); return end
   if t >= TD(d.bx).tdKo and not d.ko then tdKnockOut(p, d, ("%.2f s in"):format(t)) end
-  if d.ko and not d.letGo then                        -- his body goes limp first, then the clip lets him go
-    if d.boss and not d.beaten then
-      d.beaten = sys:BossDown(d.npc) ~= ""
-      if d.beaten then log(("  beaten %.2f s after it"):format(S.clock - d.ko)) end
-    end
-    local rag = sys:IsRag(d.npc)
-    if rag or S.clock - d.ko > 0.3 then
-      d.letGo = true
-      log(("  %s %.2f s after it"):format(rag and "limp" or "NOT limp", S.clock - d.ko))
-      if inN then pcall(function() sys:LetGo(d.npc) end) end
-    end
-  end
+  BX.limp(d, sys, inN)
   if d.bx == "karate" and d.free and not d.down and t < TD(d.bx).tdLen - 0.05 and (not inV or d.leftAt and S.clock - d.leftAt > 0.1) and sys:InPair(d.npc) then
     BX.ka.goSolo(p, d, sys); return
   end
+  if d.bx == "judo" and d.left and not d.ko and (not inV or S.clock - d.leftAt > 0.1) and sys:InPair(d.npc) then BX.ju.goSolo(p, d); return end
   if not inV then tdEnd(p, t >= math.min(TD(d.bx).tdKo, TD(d.bx).tdLen - 0.25) and "done" or "V left it early"); return end
   if t > TD(d.bx).tdLen + 0.6 then pcall(function() sys:LetGoV(p) end); tdEnd(p, "V's clip did not end by itself") end
 end
@@ -1551,6 +1589,116 @@ function BX.ka.done(d, sys)
   log(("  let go on his feet, health %.0f%%: %s"):format(hp or -1, what))
 end
 
+-- ---------------------------------------------------------------- the Judo takedown
+BX.ju = {}
+function BX.ju.on() return S.stance == 0 or S.judo == true end
+-- nil = it can play against him now: c.plan and c.tdDir are set. Else why not
+function BX.ju.plan(p, c, gate)
+  local K, sys = CFG.tdJu, tdSystem()
+  local why = gate(p, c, true)
+  if why then return why end
+  local body = sys:Body(c.npc)
+  local set = (isMale(p) and "m" or "f") .. "_" .. tostring(body)
+  if not CFG.juClips[set] then return "no clip for " .. set end
+  local st = sys:JudoState(); if st ~= "loaded" then return "the files are " .. tostring(st) end
+  local np, vp = c.npc:GetWorldPosition(), p:GetWorldPosition()
+  local s = c.hand == "LEFT" and 1 or -1
+  local F, first = math.atan2(np.y - vp.y, np.x - vp.x) - math.atan2(K.root[2] * s, K.root[1]), nil     -- V's facing: he then stands where the clip has him
+  for _, g in ipairs({ 0, 15, -15, 30, -30, 45, -45 }) do
+    local f = F + math.rad(g)
+    local r = sys:JudoRoom(p, math.cos(f), math.sin(f), s); first = first or r
+    if r == "" then
+      c.tdDir = { x = math.cos(f), y = math.sin(f) }
+      c.plan = { slope = sys:Slope(), turn = math.deg(BX.ang(f - math.atan2(c.uy, c.ux))), at = S.clock, body = body, bx = "judo", tag = ("mc_ju_%s_%s%d"):format(set, c.hand == "LEFT" and "b" or "a", sys:Slope()) }
+      log(("  judo: room there, slope %+.2f m per metre, V turns %.0f deg -> %s"):format((c.plan.slope - 6) * 0.04, c.plan.turn, c.plan.tag))
+      return nil
+    end
+  end
+  return first
+end
+-- his face, both voices and the bone, each once at its time. V's own sounds are left out once V is up by an input
+function BX.ju.act(p, d, t, sys)
+  local list = CFG.tdJu.acts
+  d.act = d.act or 1
+  while list[d.act] and t >= list[d.act][1] do
+    local a = list[d.act]; d.act = d.act + 1
+    local ok, r = true, "left out, V is already up"
+    if a[2] == "face" then ok, r = pcall(function() return sys:Face(d.npc, a[3], a[4]) end)
+    elseif a[2] == "voice" then
+      if not d.voice then
+        d.voice = 0
+        pcall(function() d.voice = tonumber(string.match(tostring(d.npc:GetEntityID().hash), "(%d%d?%d?)%D*$")) or 0 end)
+      end
+      ok, r = pcall(function() return sys:Voice(d.npc, a[3], d.voice) end)
+    elseif a[2] == "sound" then ok, r = pcall(function() return sys:Sound(d.npc, cn(a[3])) end)
+    elseif p and not d.left then ok, r = pcall(function() return sys:Sound(p, cn(a[3])) end) end
+    log(("  %.3f s %s %s%s (due %.3f): %s"):format(t, a[2], tostring(a[3]), a[4] and "/" .. a[4] or "", a[1], ok and tostring(r) or ("FAILED: " .. tostring(r))))
+  end
+end
+function BX.ju.tick(p, d, t, sys)
+  BX.ju.act(p, d, t, sys)
+  if not d.free and t >= CFG.tdJu.free then
+    pcall(function() sys:JudoGuard(p, CFG.tdJu.tdLen - CFG.tdJu.free + 0.5) end)     -- V still lies there: nobody can hurt V yet
+    BX.ka.free(p, d, sys)
+    log(("  %.3f s V is free"):format(t))
+  end
+  if not d.free or d.left or d.ko then return end
+  if BX.ka.key == "MeleeBlock" then BX.ka.key = nil end                -- Block is what started it and may still be held
+  local why = BX.ka.key
+  if not why then pcall(function() local VM = GetMod("CompleteThirdPersonOverhaul_Motion"); if (VM.mx or 0) ^ 2 + (VM.my or 0) ^ 2 > 0.25 then why = "the stick" end end) end
+  if why then
+    d.left, d.leftAt = why, S.clock
+    pcall(function() sys:JudoGuard(p, CFG.tdJu.up) end)
+    pcall(function() sys:LetGoV(p) end)
+    log(("  V gets up at once, %.3f s in (%s)"):format(t, why))
+  end
+end
+-- V is out, he is still in his clip: watched until he is knocked out
+function BX.ju.goSolo(p, d)
+  S.td = nil
+  tdRestore(d)
+  BX.ju.solo = d
+  pcall(function() ctoCore().TakedownMove(false, "Melee Counterattack") end)
+  log(("  V is out %.2f s in, he plays on"):format(S.clock - d.t1))
+end
+function BX.ju.soloTick()
+  local d, sys, p = BX.ju.solo, tdSystem(), player()
+  local t, dead = S.clock - d.t1, false
+  pcall(function() dead = d.npc:IsDead() end)
+  if dead or not d.npc:IsAttached() then d.ko = d.ko or S.clock; BX.ju.soloEnd(dead and "he died" or "he is gone"); return end
+  if not d.ko then sys:HoldTick(d.npc); BX.ju.act(p, d, t, sys) end
+  if t >= CFG.tdJu.tdKo and not d.ko and p then tdKnockOut(p, d, ("%.2f s in, alone"):format(t)) end
+  BX.limp(d, sys, sys:InPair(d.npc))
+  if d.letGo and S.clock - d.ko > 0.6 or t > CFG.tdJu.tdLen + 1 then BX.ju.soloEnd("he is out") end
+end
+function BX.ju.soloEnd(why)
+  local d, sys, p = BX.ju.solo, tdSystem(), player()
+  if not d then return end
+  BX.ju.solo = nil
+  if not d.ko and p then tdKnockOut(p, d, why) end                     -- his arm is broken: he never gets up from it
+  if not d.letGo then d.letGo = true; pcall(function() if sys:InPair(d.npc) then sys:LetGo(d.npc) end end) end
+  pcall(function() sys:Unprotect(nil, d.npc) end)
+  local same = false
+  pcall(function() same = S.lock and S.lock.hash == d.npc:GetEntityID().hash end)
+  if same then pcall(unlockHim, "the takedown is over") end
+  log(("JUDO over for him (%s) %.2f s after the pair began"):format(why, S.clock - d.t1))
+  if not S.after then S.after = { npc = d.npc, t0 = S.clock, n = 0 } end
+end
+-- knocked out: his body goes limp first, then the clip lets him go
+function BX.limp(d, sys, inN)
+  if not d.ko or d.letGo then return end
+  if d.boss and not d.beaten then
+    d.beaten = sys:BossDown(d.npc) ~= ""
+    if d.beaten then log(("  beaten %.2f s after it"):format(S.clock - d.ko)) end
+  end
+  local rag = sys:IsRag(d.npc)
+  if rag or S.clock - d.ko > 0.3 then
+    d.letGo = true
+    log(("  %s %.2f s after it"):format(rag and "limp" or "NOT limp", S.clock - d.ko))
+    if inN then pcall(function() sys:LetGo(d.npc) end) end
+  end
+end
+
 -- the counters Boxing picks from. overhand: both V; his left punch gets the mirrored clip
 BX.moves = { hook = { profileId = BX.profileId, frames = BX.frames, clipHit = BX.clipHit, pass = BX.pass, home = BX.home },
   overhand = { profileId = "melee_counter_overhand", frames = 217, clipHit = 77, pass = 0.34, home = 1.35,
@@ -1566,6 +1714,7 @@ function BX.enabled(hand, male)
     out[#out + 1] = "hook"
     if (not BX.profile or BX.profile("overhand")) then out[#out + 1] = "overhand" end
   end
+  if #out == 0 and BX.ju.on(male) then out[1] = "cross" end          -- Judo has no strike of its own: Block let go early plays Default's
   return out
 end
 -- at random, never the same twice in a row. BX.force: the simulator pins one
@@ -1764,7 +1913,7 @@ end
 function BX.route(p)
   BX.used = S.block.at                               -- this press has had its perfect block: no duck on top of its counter
   local h, why = S.last, BX.want() and "the boxing counter cannot play" or "no style with animations is on"
-  log("stance: " .. STANCES[S.stance or 1].name .. (S.stance == 1 and (", Default " .. (S.dflt and "on" or "off") .. ", Boxing " .. (S.boxing and "on" or "off") .. ", Karate " .. (S.karate and "on" or "off")) or ""))
+  log("stance: " .. STANCES[S.stance or 1].name .. (S.stance == 1 and (", Default " .. (S.dflt and "on" or "off") .. ", Boxing " .. (S.boxing and "on" or "off") .. ", Karate " .. (S.karate and "on" or "off") .. ", Judo " .. (S.judo and "on" or "off")) or ""))
   local list = h and BX.enabled(h.hand, isMale(p)) or {}
   if h and (S.stance == 0 or S.karate) then
     local okK, no = pcall(BX.ka.no, p, h)
@@ -1780,7 +1929,7 @@ function BX.route(p)
     elseif BX.start(p, h.npc, h.hand, d, false, move) then BX.confirm(p); return end
   end
   -- the cross and its double leg are Default's: with Default off they never play
-  if not BX.crossOk() then log("no counter of ours (" .. why .. "): the game's own"); return end
+  if not BX.crossOk() and move ~= "cross" then log("no counter of ours (" .. why .. "): the game's own"); return end
   if BX.want() and move ~= "cross" then log("boxing: " .. why .. ": the cross") end
   startCounter(p)
   if S.cur then BX.last = "cross" end
@@ -1914,7 +2063,7 @@ end
 
 -- ---------------------------------------------------------------- hooks
 registerForEvent("onInit", function()
-  log("Melee Counterattack 1.10.1 loaded")
+  log("CTPO Melee Counterattacks 1.11.0 loaded")
   tdWatchTime()
   local okT = tdSystem() ~= nil
   log("takedown helper " .. (okT and "ok" or "MISSING"))
@@ -2072,6 +2221,7 @@ registerForEvent("onUpdate", function(dt)
   if BX.ka.koOff and S.clock - BX.ka.koOff > 3.5 then BX.ka.finisherKO(true) end
   if BX.ka.stag then local ok, err = pcall(BX.ka.back, dt); if not ok then BX.ka.stag = nil; log("karate wake FAILED: " .. tostring(err)) end end
   if BX.ka.solo then local ok, err = pcall(BX.ka.soloTick); if not ok then log("karate solo FAILED: " .. tostring(err)); pcall(BX.ka.soloEnd, "error"); BX.ka.solo = nil end end
+  if BX.ju.solo then local ok, err = pcall(BX.ju.soloTick); if not ok then log("judo solo FAILED: " .. tostring(err)); pcall(BX.ju.soloEnd, "error"); BX.ju.solo = nil end end
   if S.td then
     local p = player()
     if p then local ok, err = pcall(tdTick, p, dt); if not ok then log("takedown FAILED: " .. tostring(err)); pcall(function() tdSystem():LetGoV(p) end); pcall(tdEnd, p, "error") end else S.td = nil end
@@ -2083,7 +2233,7 @@ registerForEvent("onUpdate", function(dt)
   end
 end)
 
--- ---------------------------------------------------------------- the CET window "CTO Counterattacks" (1.5.0)
+-- ---------------------------------------------------------------- the CET window "CTPO Counter Melee" (1.5.0)
 -- the page's rows and words; shown with the CET overlay. A slider writes when it is let go, not while it is dragged
 local UI = { open = false, edit = {}, note = nil }
 registerForEvent("onOverlayOpen", function() S.uiOpen = true; pcall(mixBack, S.cam); UI.open = true; UI.note = nil end)
@@ -2138,7 +2288,7 @@ end
 registerForEvent("onDraw", function()
   if not UI.open then return end
   ImGui.SetNextWindowSize(520, 325, ImGuiCond.FirstUseEver)
-  if ImGui.Begin("CTO Counterattacks") then
+  if ImGui.Begin("CTPO Counter Melee") then
     local ok, err = pcall(drawSettings)
     if not ok then once("ui", "settings window: " .. tostring(err)) end
   end
@@ -2146,7 +2296,7 @@ registerForEvent("onDraw", function()
 end)
 
 -- a save loaded / the game shut down mid-counter: CTO's pick goes back
-registerForEvent("onShutdown", function() pcall(BX.ka.soloEnd, "shutdown"); if S.td then pcall(tdEnd, player(), "shutdown") end; pcall(camOff); if S.cur then finish("shutdown") end; pcall(closeGuard, "shutdown"); pcall(unlockHim, "shutdown") end)
+registerForEvent("onShutdown", function() pcall(BX.ka.soloEnd, "shutdown"); pcall(BX.ju.soloEnd, "shutdown"); if S.td then pcall(tdEnd, player(), "shutdown") end; pcall(camOff); if S.cur then finish("shutdown") end; pcall(closeGuard, "shutdown"); pcall(unlockHim, "shutdown") end)
 
 -- live tuning: GetMod("MeleeCounterattack").cfg.tdKa / .bx; lost when the game closes
 CFG.bx = BX

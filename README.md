@@ -1,6 +1,6 @@
-# CTO Melee Counterattack
+# CTPO Melee Counterattacks (v1.11.0)
 
-Melee counterattack mod for Cyberpunk 2077 (v1.10.1). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook, overhand or Karate high kick counter; hold Block -> counter takedown. Third person.
+Melee counterattack mod for Cyberpunk 2077 (v1.11.0). Timed block vs an enemy's fist / Gorilla Arms attack -> a cross, hook, overhand or Karate high kick counter; hold Block -> counter takedown. Third person.
 
 This module comes with a mod menu that offers users to calibrate their counter defense
 experience ranging from perfect block distance to preference on enemy health
@@ -30,12 +30,13 @@ During the Event Trigger, V pulls the enemy into a counterattack or counter take
 
 ## Download
 
-**Latest (1.10.1):** [Melee-Counterattack-1.10.1.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.1/Melee-Counterattack-1.10.1.zip)
+**Latest (1.11.0):** [CTPO-Melee-Counterattacks-1.11.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.11.0/CTPO-Melee-Counterattacks-1.11.0.zip)
 
 **All releases:** [Releases page](https://github.com/TheBigWillie/CTO-Counterattacks/releases)
 
 | Version | Download |
 |---|---|
+| 1.11.0 | [CTPO-Melee-Counterattacks-1.11.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.11.0/CTPO-Melee-Counterattacks-1.11.0.zip) |
 | 1.10.1 | [Melee-Counterattack-1.10.1.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.1/Melee-Counterattack-1.10.1.zip) |
 | 1.10.0 | [Melee-Counterattack-1.10.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.10.0/Melee-Counterattack-1.10.0.zip) |
 | 1.9.0 | [Melee-Counterattack-1.9.0.zip](https://github.com/TheBigWillie/CTO-Counterattacks/releases/download/v1.9.0/Melee-Counterattack-1.9.0.zip) |
@@ -56,7 +57,12 @@ Copy the `archive`, `bin`, `r6` and `red4ext` folders from the ZIP into your Cyb
 
 Every new version of the mod is logged here. Entries are grouped as **Added**, **Changed**, **Fixed** and **Removed**.
 
-### 1.10.1 (current)
+### 1.11.0 (current)
+- **Added:** Judo counter takedown (hold Block with the Judo style): V throws the enemy over the hip and breaks his arm with an armbar. For female and male V. Off by default; switch it on in Mod Settings.
+- **Added:** The Judo takedown works against both of the enemy's punches and all five NPC body sizes, on flat ground and slopes, with a pain face, voices and landing sounds.
+- **Changed:** The mod is now called CTPO Melee Counterattacks. Its Mod Settings page and CET window are called CTPO Counter Melee. Updating keeps the same files and folders.
+
+### 1.10.1
 - **Fixed:** With CTPO Redux 1.4, boxing and Default counters no longer look stiff: Redux's own weight, footwork and arm limits are held off while a counter plays, then put back.
 - **Fixed:** Boxing and Default counters now play even when CTO's "Mix styles per move" is set to its own fists. Your menu choice is kept.
 - **Fixed:** CTPO Redux could cut a counter short, or treat it as a thrown knife.

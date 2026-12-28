@@ -17,6 +17,16 @@ public class McTakedownRagBack extends DelayCallback {
   }
 }
 
+// V can be hurt again, whatever happens to the takedown
+public class McJudoGuardEnd extends DelayCallback {
+  public let m_player: wref<PlayerPuppet>;
+  public let m_sys: wref<McTakedownSystem>;
+  public let m_run: Int32;
+  public func Call() -> Void {
+    if IsDefined(this.m_sys) && IsDefined(this.m_player) && this.m_sys.JudoGuardRun() == this.m_run { this.m_sys.JudoGuardOff(this.m_player); }
+  }
+}
+
 // the blood stays on his face for a while, then fades; at once when he is gone
 public class McBloodEnd extends DelayCallback {
   public let m_target: wref<NPCPuppet>;
@@ -35,6 +45,8 @@ public class McTakedownSystem extends ScriptableSystem {
   private let m_blood: array<ref<ResourceToken>>;
   private let m_ref: EffectRef;
   private let m_karate: EffectRef;
+  private let m_judo: EffectRef;
+  private let m_guard: Int32;
   private let m_asked: Bool;
   private let m_male: Bool;
   private let m_boss: Bool;
@@ -51,9 +63,11 @@ public class McTakedownSystem extends ScriptableSystem {
     if male {
       ResourceRef.LoadPath(this.m_ref.set, r"melee_counter\\takedown\\mc_takedown_m.es");
       ResourceRef.LoadPath(this.m_karate.set, r"melee_counter\\karate\\mc_karate_m.es");
+      ResourceRef.LoadPath(this.m_judo.set, r"melee_counter\\judo\\mc_judo_m.es");
     } else {
       ResourceRef.LoadPath(this.m_ref.set, r"melee_counter\\takedown\\mc_takedown_f.es");
       ResourceRef.LoadPath(this.m_karate.set, r"melee_counter\\karate\\mc_karate_f.es");
+      ResourceRef.LoadPath(this.m_judo.set, r"melee_counter\\judo\\mc_judo_f.es");
     }
     if !this.m_asked {
       this.AskBlood(r"melee_counter\\takedown\\mc_blood_nose.effect");
@@ -362,10 +376,13 @@ public class McTakedownSystem extends ScriptableSystem {
     if StrBeginsWith(NameToString(tag), "mc_ka_") {
       if !ResourceRef.IsLoaded(this.m_karate.set) { return "the karate entry is " + this.KarateState(); }
       r.set = this.m_karate.set;
+    } else { if StrBeginsWith(NameToString(tag), "mc_ju_") {
+      if NotEquals(this.JudoState(), "loaded") { return "the judo entry is " + this.JudoState(); }
+      r.set = this.m_judo.set;
     } else {
       if !ResourceRef.IsLoaded(this.m_ref.set) { return "the effect entry is " + this.State(); }
       r.set = this.m_ref.set;
-    }
+    } }
     r.tag = tag;
     fx = GameInstance.GetGameEffectSystem(player.GetGame()).CreateEffect(r, player);
     if !IsDefined(fx) { return "the game made no effect"; }
@@ -382,6 +399,121 @@ public class McTakedownSystem extends ScriptableSystem {
     }
     AnimationControllerComponent.PushEventToObjAndHeldItems(player, n"ForceReady");
     return "";
+  }
+
+  public func JudoState() -> String {
+    if !this.m_asked { return "not asked"; }
+    if ResourceRef.IsLoaded(this.m_judo.set) { return "loaded"; }
+    if ResourceRef.IsFailed(this.m_judo.set) { return "failed"; }
+    return "loading";
+  }
+
+  // The Judo takedown, V facing (dx, dy), his punch from V's left (side 1) or right (-1). "" = there is room, and m_slope = the slope that
+  // fits best (0-12, 6 = flat, 0.04 m per metre apart): the floor is within 0.20 m of it wherever the two come down, nothing in between
+  public func JudoRoom(player: ref<PlayerPuppet>, dx: Float, dy: Float, side: Float) -> String {
+    let o: Vector4 = player.GetWorldPosition();
+    let ahead: array<Float> = [1.60, 1.20, 1.20, 0.30, 0.30, -0.50, -0.50, -0.90];
+    let left: array<Float> = [0.00, 0.70, -0.70, 0.85, -0.85, 0.60, -0.60, 0.00];
+    let i: Int32 = 0;
+    let a: Vector4;
+    let b: Vector4;
+    let z: Float;
+    let best: Float;
+    let h: Float;
+    let zs: array<Float>;
+    let k: Float;
+    let w: Float;
+    let least: Float = 9999.0;
+    let j: Int32 = 0;
+    while i < ArraySize(ahead) {
+      a = new Vector4(o.X + dx * ahead[i] - dy * left[i] * side, o.Y + dy * ahead[i] + dx * left[i] * side, o.Z + 0.7, 1.0);
+      b = new Vector4(a.X, a.Y, o.Z - 0.7, 1.0);
+      best = -9999.0;
+      if this.Hit(a, b, n"Static", z) { best = z; }
+      if this.Hit(a, b, n"Terrain", z) && z > best { best = z; }
+      if best < -9998.0 { return "no floor where they land"; }
+      ArrayPush(zs, best - o.Z);
+      i += 1;
+    }
+    while j <= 12 {
+      k = Cast<Float>(j - 6) * 0.04;
+      w = 0.0;
+      i = 0;
+      while i < ArraySize(zs) {
+        w = MaxF(w, AbsF(zs[i] - k * ahead[i]));
+        i += 1;
+      }
+      if w < least { least = w; this.m_slope = j; }
+      j += 1;
+    }
+    k = Cast<Float>(this.m_slope - 6) * 0.04;
+    if least > 0.20 { return "the ground is " + FloatToStringPrec(least, 2) + " m off the best slope"; }
+    i = 0;
+    while i < ArraySize(ahead) {
+      h = 0.35;
+      while h < 1.40 {
+        a = new Vector4(o.X, o.Y, o.Z + h, 1.0);
+        b = new Vector4(o.X + dx * ahead[i] - dy * left[i] * side, o.Y + dy * ahead[i] + dx * left[i] * side, o.Z + h + k * ahead[i], 1.0);
+        if this.Hit(a, b, n"Static", z) || this.Hit(a, b, n"Terrain", z) || this.Hit(a, b, n"Vehicle", z) { return "something is in the way"; }
+        h += 0.45;
+      }
+      i += 1;
+    }
+    return "";
+  }
+
+  // V cannot be hurt for so many seconds (V still lies there, or is getting up), and no save is made with it on. 0 = over now
+  public func JudoGuard(player: ref<PlayerPuppet>, seconds: Float) -> Void {
+    let cb: ref<McJudoGuardEnd>;
+    this.m_guard += 1;
+    if seconds <= 0.0 { this.JudoGuardOff(player); return; }
+    GameInstance.GetGodModeSystem(player.GetGame()).AddGodMode(player.GetEntityID(), gameGodModeType.Invulnerable, n"McJudo");
+    SaveLocksManager.RequestSaveLockAdd(player.GetGame(), n"McJudo");
+    cb = new McJudoGuardEnd();
+    cb.m_player = player;
+    cb.m_sys = this;
+    cb.m_run = this.m_guard;
+    GameInstance.GetDelaySystem(player.GetGame()).DelayCallback(cb, seconds, true);
+  }
+
+  // one of the game's own faces on him, as its reaction system sets them. "ok" = sent
+  public func Face(target: ref<GameObject>, category: Int32, idle: Int32) -> String {
+    let npc: ref<NPCPuppet> = target as NPCPuppet;
+    let f: ref<AnimFeature_FacialReaction>;
+    if !IsDefined(npc) || !npc.IsAttached() || npc.IsDead() { return "he is gone or dead"; }
+    f = new AnimFeature_FacialReaction();
+    f.category = category;
+    f.idle = idle;
+    AnimationControllerComponent.ApplyFeatureToReplicate(npc, n"FacialReaction", f);
+    return "ok";
+  }
+
+  // his voice: what = effort_short, effort_long, pain_short or pain_long. pick = any number, always the same for him: it chooses one of
+  // the game's voice sets (5 for men, 4 for women). Gives back the sound's name
+  public func Voice(target: ref<GameObject>, what: String, pick: Int32) -> String {
+    let npc: ref<NPCPuppet> = target as NPCPuppet;
+    let s: String;
+    if !IsDefined(npc) || !npc.IsAttached() || npc.IsDead() { return "he is gone or dead"; }
+    if Equals(npc.GetResolvedGenderName(), n"Female") {
+      s = "ono_generic_f_" + what + "_set_0" + IntToString(pick % 4 + 1);
+    } else {
+      s = "ono_generic_m_" + what + "_set_0" + IntToString(pick % 5 + 1);
+    }
+    GameObject.PlaySoundEvent(npc, StringToName(s));
+    return s;
+  }
+
+  public func Sound(target: ref<GameObject>, what: CName) -> String {
+    if !IsDefined(target) || !target.IsAttached() { return "gone"; }
+    GameObject.PlaySoundEvent(target, what);
+    return "ok";
+  }
+
+  public func JudoGuardRun() -> Int32 { return this.m_guard; }
+
+  public func JudoGuardOff(player: ref<PlayerPuppet>) -> Void {
+    GameInstance.GetGodModeSystem(player.GetGame()).RemoveGodMode(player.GetEntityID(), gameGodModeType.Invulnerable, n"McJudo");
+    SaveLocksManager.RequestSaveLockRemove(player.GetGame(), n"McJudo");
   }
 
   public func KarateState() -> String {
